@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Secrets / env — NEVER commit (service-role keys, API keys)
+.env
+.env.*
+!.env.example
+
+# Expo / React Native (apps/mobile)
+.expo/
+dist/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+ios/
+android/
+
+# EAS
+.easignore
+
+# Next.js (apps/admin)
+.next/
+out/
+.vercel/
+
+# Supabase (local dev)
+supabase/.branches/
+supabase/.temp/
+
+# Build / coverage / cache
+build/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Maestro
+.maestro/
