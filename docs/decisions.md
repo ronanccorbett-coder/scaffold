@@ -1,0 +1,149 @@
+# Decision log
+
+**What this is:** every decision about Scaffold that isn't obvious from the code, with the reason and the option we didn't pick.
+**Where it lives:** `docs/decisions.md`, also shown in the admin panel at `/docs`.
+**Who needs it:** anyone wondering "why is it built like this?" before changing it.
+
+Newest entries go at the bottom of each section. Each entry covers **what** was decided, **why**, and the alternative that was **rejected**.
+
+---
+
+## Owner decisions (addendum section A, 2026-12-02)
+
+| #   | Decision                                                                                                                                                                                                                              | Why                                                            | Rejected                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------- |
+| Q1  | No existing brand. Three options (A Hi-Vis Orange, B Site Yellow, C Workwear Navy) are previewed in the dev-only `/dev/brand` screen. The owner picks one and the others are deleted before phase 2.                                  | Easier to choose by seeing them on a real phone.               | Picking a brand without seeing it.              |
+| Q2  | The reviewer is a Chartered Accountant. Qualification string: `Chartered Accountant (CA ANZ)`, auto-filled from `admin_profiles`.                                                                                                     | Professional review is required before publishing (prompt §7). | Free-text qualification on every review.        |
+| Q3  | Reminders default to a random time between 8 and 10pm, different each day ("Surprise me"). Users can set a fixed time or turn them off.                                                                                               | The owner's call. Evening suits tradies after knock-off.       | The prompt's 12:00 smoko default.               |
+| Q4  | The database is the working source of truth. YAML comes in through `content:push` (as drafts only) and goes out by export or `content:pull`. A push is refused if the unit was edited in admin since the last pull (checked by hash). | Stops edits silently overwriting each other.                   | YAML as the source of truth; two-way auto-sync. |
+| Q5  | Claude Code builds locally and pushes to GitHub. GitHub Actions runs CI and backups.                                                                                                                                                  | The owner's setup.                                             | n/a                                             |
+| Q6  | Admin on Vercel Hobby (free) now, Vercel Pro (US$20/mo) before public launch.                                                                                                                                                         | Free while building; Pro is needed for commercial use.         | Paying from day one.                            |
+| Q7  | The owner has an iPhone. No paid accounts yet.                                                                                                                                                                                        | n/a                                                            | n/a                                             |
+| Q8  | Offline lessons sync if they're up to **96 hours** old. Future timestamps are rejected, with 5 minutes of clock slack.                                                                                                                | Site workers can be out of signal over a long weekend.         | 48 hours.                                       |
+| Q9  | Every unit needs a `factsAsOf` date. Every review expires 12 months after approval. Expired units stay live but are flagged.                                                                                                          | Tax rates change; old facts must be re-checked.                | No expiry; pulling expired units from the app.  |
+| Q10 | Replaying a finished lesson earns 0 XP. It still counts for the streak and records attempts, but not for lesson-count chest milestones.                                                                                               | Stops XP farming while still rewarding practice.               | Full XP for replays.                            |
+| Q11 | App name is "Scaffold" for now. Store name availability is checked in phase 7.                                                                                                                                                        | Not needed until the store record exists.                      | n/a                                             |
+
+---
+
+## Phase 1: foundations
+
+### The owner develops on a Mac, not Windows (2026-12-02)
+
+- **What:** The README and docs target macOS (Apple Silicon, zsh). npm scripts stay cross-platform (no bash-only syntax), so Windows would still work.
+- **Why:** The owner confirmed the Mac is their main machine. This overrides prompt §0.5 and addendum Q5.
+- **Bonus:** A Mac can run the iOS Simulator and local iOS builds once Xcode is installed. Plan flag 12 (iOS end-to-end tests need a Mac) no longer applies.
+- **Rejected:** Keeping Windows/PowerShell as the documented path.
+
+### Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (2026-12-02)
+
+- **What:** The latest stable versions when the project started. The admin panel uses Next.js 16.4 on the same React version.
+- **Why:** The prompt asks for the latest SDK. Using one React version for both apps avoids duplicate-React bugs in the monorepo.
+- **Rejected:** Older SDKs.
+
+### ESLint 9 with typescript-eslint and React hooks rules, not Expo's preset (2026-12-02)
+
+- **What:** One `eslint.config.mjs` at the root covering both apps.
+- **Why:** `eslint-config-expo` crashed in this monorepo: its import plugin's TypeScript resolver failed, and its React plugin doesn't support ESLint 10. ESLint 9 with typescript-eslint is simpler and stable.
+- **Rejected:** Expo's preset; ESLint 10.
+
+### Each phase adds its own database migration (2026-12-02)
+
+- **What:** Phase 1 creates `profiles`, `admin_roles`, `admin_profiles`, `app_config` and `audit_log`. Content tables arrive in phase 3, progress tables in phase 5, shop tables in phase 5b, subscriptions in phase 6.
+- **Why:** Each table ships with the code and tests that use it. No half-designed tables sit around unused.
+- **Rejected:** Creating every table from prompt §10 up front.
+
+### Profiles are created automatically, and `is_adult` starts empty (2026-12-02)
+
+- **What:** A database trigger creates a profile whenever any user is created, guests included. `is_adult` stays empty (null) until the user answers, and empty is treated as "not an adult".
+- **Why:** The app never has to remember to create a profile. Ads and sponsors stay off until someone actually says they're 18+.
+- **Rejected:** Creating profiles from the app; defaulting `is_adult` to false (that would lose the difference between "said no" and "hasn't answered").
+
+### `reminder_mode` replaces `reminder_enabled` (2026-12-02)
+
+- **What:** `profiles.reminder_mode` is one of `surprise` (the default), `fixed` or `off`. `reminder_time` is only used for `fixed`.
+- **Why:** Addendum E has three reminder modes, not on/off.
+- **Rejected:** An on/off flag plus a separate mode column.
+
+### Audit entries outlive deleted admin accounts (2026-12-02)
+
+- **What:** `audit_log` can't be edited or deleted. The one exception: when an admin's account is deleted, their user id in old entries is blanked.
+- **Why:** Account deletion must remove personal data (prompt §11), but the record that a change happened must stay.
+- **Rejected:** Blocking deletion of admin accounts; deleting their audit history.
+
+### Backups are encrypted GitHub Actions artifacts kept for 30 days (2026-12-02)
+
+- **What:** A nightly job dumps staging and production, encrypts the dump with a passphrase (AES-256), and stores it as a private workflow artifact. If its secrets aren't set yet, it skips with a warning instead of failing.
+- **Why:** Free, encrypted, and needs no extra storage account. It's a stopgap until Supabase Pro adds managed backups.
+- **Rejected:** An S3 or Google Drive bucket, which is another account and might cost money.
+
+### Admin-panel Sentry moves to phase 3 (2026-12-02)
+
+- **What:** The mobile app has Sentry from phase 1. The admin panel gets it in phase 3, when it has real code.
+- **Why:** A holding page has nothing to monitor.
+- **Rejected:** Wiring Sentry into an empty page.
+
+### Sentry and PostHog switch off when their keys aren't set (2026-12-02)
+
+- **What:** Without `EXPO_PUBLIC_SENTRY_DSN` or `EXPO_PUBLIC_POSTHOG_KEY`, the app runs normally and sends nothing. Errors go to the developer console instead.
+- **Why:** Local development works without accounts.
+- **Rejected:** Crashing at startup when keys are missing.
+
+### Provisional app ID `nz.scaffold.app` (2026-12-02)
+
+- **What:** The iOS bundle ID and Android package are set to `nz.scaffold.app`.
+- **Why:** The first EAS build needs one.
+- **Must confirm:** this ID can't be changed once the app is in the stores. Confirm it, or replace it with one based on a domain the owner owns, before the first store upload.
+- **Rejected:** n/a (open question).
+
+### Default Expo app icon and splash image are still in place (2026-12-02)
+
+- **What:** The app icon and splash image are still Expo's defaults. The splash background is already set to dark charcoal.
+- **Why:** The real icon has to come from the human illustrator or designer (addendum D.2 bans generated art).
+- **Must fix:** before any store build. Addendum D.2 treats a default icon in a build as a bug.
+
+---
+
+## Phase 2: sign-up and log-in
+
+### Build against a hosted staging project, not local Docker (2026-12-03)
+
+- **What:** The app is developed against the `scaffold-staging` Supabase project. Local Docker stays for running the database tests.
+- **Why:** The phone can reach it from anywhere, Google sign-in redirects just work, and Docker isn't needed to try the app. Staging is a free project we needed anyway.
+- **Rejected:** Local Docker only. The phone must share the Mac's Wi-Fi, and OAuth redirects are fiddly.
+
+### Brand: Hi-Vis Orange (2026-12-04)
+
+- **What:** The owner picked option A, **Hi-Vis Orange** (orange `#FF7A1A` buttons with charcoal text, the Rubik font). Options B (Site Yellow) and C (Workwear Navy), their fonts (Nunito, Lexend) and the `/dev/brand` preview screen are deleted. `src/design/tokens.ts` now holds one brand.
+- **Why:** The owner chose it after seeing all three on the iPhone. "For now": a human designer may refine it before launch.
+- **Rejected:** Keeping all three options in the code. That's dead code and extra fonts in the app download.
+
+### The Supabase project `jiaqvlxkwwkobxjmtifn` is staging (2026-12-04)
+
+- **What:** The first hosted project (created as "scaffold", which Supabase labels "production" by default) is our **staging** project. The app's `apps/mobile/.env` points at it. A separate production project will be made closer to launch.
+- **Why:** It was brand new and empty, and staging was what we needed first.
+- **Rejected:** Keeping it for production and making a second project now. That's an extra project to manage before we need it.
+- **Watch out:** The Supabase CLI asks for confirmation before changing it, because of the "production" label. Rename it to `scaffold-staging` in Project Settings → General to avoid confusion.
+
+### Google sign-in uses the browser pop-up for now (2026-12-03)
+
+- **What:** "Continue with Google" opens a secure in-app browser (`expo-web-browser`) at Google's page via Supabase, then swaps the returned code for a session (PKCE).
+- **Why:** It works in Expo Go today, before the Apple Developer account and a development build exist.
+- **Rejected for now:** Google's native account sheet (`@react-native-google-signin/google-signin`). It's smoother but needs a development build. Revisit before launch.
+
+### Sessions are stored in the keychain in pieces (2026-12-03)
+
+- **What:** The Supabase session is saved with `expo-secure-store`, split into pieces of 1,800 characters or fewer (`src/lib/chunkedSecureStore.ts`).
+- **Why:** The prompt asks for tokens in secure storage, and the keychain only takes about 2 KB per item.
+- **Rejected:** AsyncStorage (not encrypted); an encryption key in the keychain plus encrypted data in AsyncStorage (more moving parts).
+
+### Signing in with Google for the first time creates the account (2026-12-03)
+
+- **What:** Log in and sign up are the same button. New accounts then answer the two questions (first name, 18+) before reaching the app.
+- **Why:** One obvious action, and no "do I have an account?" moment.
+- **Rejected:** Separate sign-up and log-in screens.
+
+### Known warning: Sentry and expo-router (2026-12-03)
+
+- **What:** Metro prints "expo-router contains an invalid package.json configuration … router-store". It comes from Sentry's optional Expo Router integration looking for a file that moved in expo-router 58. Metro falls back and everything works.
+- **Action:** Clears when Sentry updates. Harmless until then.

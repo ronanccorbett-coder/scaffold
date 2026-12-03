@@ -1,0 +1,29 @@
+# Glossary
+
+**What this is:** plain-English meanings of every technical word used in Scaffold's docs.
+**Where it lives:** `docs/glossary.md`.
+**Who needs it:** anyone who hits a word they don't know.
+
+| Word                         | Meaning                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **Admin panel**              | The private website where staff write, review and publish lessons.                                                 |
+| **Anon key**                 | A public Supabase key that's safe to put in the app. It only allows what RLS permits.                              |
+| **Audit log**                | A table that records who changed what and when. It can't be edited.                                                |
+| **CI**                       | "Continuous integration": automatic checks GitHub runs on every code change.                                       |
+| **Design tokens**            | The single file listing every colour, size and spacing value the app uses.                                         |
+| **Docker**                   | Software that runs a mini copy of Supabase on your own computer for testing.                                       |
+| **EAS**                      | Expo Application Services: builds the app in the cloud and sends it to the stores.                                 |
+| **Environment**              | A separate copy of the system: local, staging or production.                                                       |
+| **Expo / Expo Go**           | The toolkit the app is built with. Expo Go is an app that can run early versions of Scaffold without a full build. |
+| **Migration**                | A numbered file that changes the database's structure. Migrations run in order and are never edited after release. |
+| **Monorepo**                 | One code repository holding several projects (the phone app, admin panel and shared code).                         |
+| **PostHog**                  | The service that counts anonymous app events.                                                                      |
+| **RLS (Row Level Security)** | Database rules that decide which rows each person can see or change.                                               |
+| **Remote config**            | Settings in the `app_config` table that change the app without an app update.                                      |
+| **Seed**                     | Starter data loaded into the local database only.                                                                  |
+| **Sentry**                   | The service that records crashes.                                                                                  |
+| **Service-role key**         | A Supabase master key that skips RLS. Never put it in the app or in git.                                           |
+| **Source maps**              | Files that turn a crash report back into readable code locations.                                                  |
+| **Staging**                  | The online test copy of the system.                                                                                |
+| **Supabase**                 | The backend service: accounts, database, file storage and server functions.                                        |
+| **WCAG AA**                  | An accessibility standard. Here it means text must be dark or light enough against its background to read easily.  |

@@ -1,0 +1,14 @@
+node_modules
+.expo
+.next
+dist
+build
+coverage
+supabase/.temp
+package-lock.json
+SCAFFOLD_MVP_*.md
+next-env.d.ts
+supabase/config.jsonc
+apps/admin/AGENTS.md
+apps/mobile/AGENTS.md
+expo-env.d.ts
