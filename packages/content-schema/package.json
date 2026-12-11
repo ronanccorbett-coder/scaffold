@@ -1,0 +1,23 @@
+{
+  "name": "@scaffold/content-schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shape of lesson content (Zod). The app, admin panel, CLI and tests all validate against it.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@scaffold/shared": "*",
+    "zod": "^4.6.7"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@scaffold/shared$": "<rootDir>/../shared/src/index.ts"
+    }
+  }
+}
