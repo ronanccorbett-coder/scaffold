@@ -243,3 +243,10 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** The full Zod rules run in the admin panel, the CLI and the app. The database itself checks only the basic shape (ID, schema version, has lessons).
 - **Why:** The rules are written in TypeScript and the database can't run them. Only staff can write content, and the app validates every release again before using it.
+
+### Commits in this project are signed as ronanccorbett-coder (2026-12-11)
+
+- **What:** This repo's git identity (`git config --local user.name/user.email`) is the GitHub account **ronanccorbett-coder**, using GitHub's private noreply address. Earlier commits were signed with a school email linked to a different GitHub account (Ronan-CC).
+- **Why:** Vercel's free (Hobby) plan only deploys commits made by the account that owns the Vercel project. Commits by Ronan-CC were refused ("Git author must have access to the project").
+- **Watch out:** A new Mac, or a fresh clone, needs the same two settings before committing. Otherwise Vercel will refuse the deploy again.
+
