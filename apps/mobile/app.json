@@ -41,7 +41,8 @@
       "@sentry/react-native",
       "expo-font",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -56,6 +57,13 @@
       "eas": {
         "projectId": "bea8e5e8-311c-469b-9bba-439c3aac842c"
       }
+    },
+    "owner": "ronanccs-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/bea8e5e8-311c-469b-9bba-439c3aac842c"
     }
   }
 }

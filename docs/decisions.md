@@ -173,3 +173,11 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** As addendum F.9 says, Shop and Me only show when `shop_enabled` is on. With it off, Learn is the only screen, there's no tab bar, and a settings button on Learn opens Account. Until phase 5b, the Shop tab says plainly that the shop isn't open.
 - **Note:** `supabase/migrations/20261202000000_foundations.sql` points to `docs/guides/turn-the-shop-on-or-off.md`, which isn't written yet (phase 5b).
+
+### The app is hosted with EAS Build and EAS Update (2026-12-11)
+
+- **What:** Test iPhones run a real **staging build** (internal distribution, the `staging` profile in `eas.json`) instead of Expo Go. Code changes go out as **EAS Updates** on the `staging` channel. The Expo project is **@ronanccs-team/scaffold** (ID `bea8e5e8…`), the account that holds the Apple team. Updates match builds by app version (`runtimeVersion` policy `appVersion`).
+- **Why:** The owner wanted the app to run without their Mac. Real builds also return to `scaffold://` after Google sign-in, which ends the Expo Go Wi-Fi workaround. Expo's current docs no longer describe opening EAS Updates in Expo Go.
+- **Cost:** Apple Developer Program US$99/yr (now paid). Expo's free plan for builds and updates.
+- **Rejected:** Expo Go plus EAS Update (not documented as supported any more); a personal-account Expo project (`@ronancc/scaffold` was created by mistake and isn't used, so it's safe to delete on expo.dev).
+- **Note:** Builds set `SENTRY_DISABLE_AUTO_UPLOAD=true` (Expo's preview environment) until Sentry has a project and an auth token. Otherwise the build would fail trying to upload crash-report files.

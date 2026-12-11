@@ -13,6 +13,8 @@
     "dev": "npm run start --workspace apps/mobile",
     "mobile": "npm run start --workspace apps/mobile",
     "admin": "npm run dev --workspace apps/admin",
+    "build:staging:ios": "npm run build:staging:ios --workspace apps/mobile",
+    "update:staging": "npm run update:staging --workspace apps/mobile --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "format": "prettier --write .",

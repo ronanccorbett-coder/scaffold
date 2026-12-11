@@ -8,19 +8,26 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "env": { "EXPO_PUBLIC_APP_ENV": "local" }
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "local"
+      },
+      "channel": "development"
     },
     "staging": {
       "distribution": "internal",
       "environment": "preview",
       "channel": "staging",
-      "env": { "EXPO_PUBLIC_APP_ENV": "staging" }
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging"
+      }
     },
     "production": {
       "environment": "production",
       "channel": "production",
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_APP_ENV": "production" }
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production"
+      }
     }
   },
   "submit": {
