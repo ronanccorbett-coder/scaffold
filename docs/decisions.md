@@ -218,3 +218,28 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** The plan's phase 2 finish line is "the Maestro auth and deletion flows pass". Maestro (automated tap-through tests) needs an iOS simulator (part of Xcode, which isn't installed) or an Android emulator. The screens are covered by component tests instead, and the database deletion by SQL tests.
 - **To do:** Install Xcode (free, about 15 GB) and Maestro, then write and run the flows. Tracked as open, not done.
+
+## Phase 3: content system (2026-12-12)
+
+### Each unit is stored as one document
+
+- **What:** `content_units.document` holds a whole unit (lessons and exercises) as JSON, in the same shape as the content schema and the YAML files. The plan listed separate `courses`, `units`, `lessons` and `exercises` tables. The owner approved this change.
+- **Why:** Reviews approve a whole unit, so one fingerprint per unit makes "has it changed since approval?" a single comparison. Release-building, export and YAML push and pull are simpler too.
+- **Rejected:** Separate tables. They allow finer-grained editing, but every approval, release and export would have to stitch rows back together.
+- **Trade-off:** Two people can't edit different lessons in the same unit at the same time. The second save is refused with "someone else changed this unit", not silently lost.
+
+### Releases are frozen, numbered files behind one pointer
+
+- **What:** Publish builds an immutable release from approved copies only, uploads `releases/N.json` (add-only storage), and then moves `content_current`. Rollback moves the pointer. Older apps get the newest release they can read.
+- **Why:** The owner had lessons go missing or stale in a previous app. Mutable files with the same name and half-finished publishes are the usual causes, and this design rules both out.
+- **Rejected:** Serving lessons straight from the tables (the app would see work in progress and half-saved edits), and one overwritten `lessons.json` (stale caches).
+
+### Fingerprints are worked out by the database
+
+- **What:** `content_hash(doc)` is the SHA-256 of the stored JSON's text form. Only the database computes it, and the editor and CLI just pass it back.
+- **Why:** The database stores JSON in its own normalised form, so a fingerprint computed elsewhere could differ for the same content.
+
+### Content is validated by the schema in the editor and CLI; the database checks the basics
+
+- **What:** The full Zod rules run in the admin panel, the CLI and the app. The database itself checks only the basic shape (ID, schema version, has lessons).
+- **Why:** The rules are written in TypeScript and the database can't run them. Only staff can write content, and the app validates every release again before using it.
