@@ -1,0 +1,36 @@
+# Glossary
+
+**What this is:** plain-English meanings of every technical word used in Scaffold's docs.
+**Where it lives:** `docs/glossary.md`.
+**Who needs it:** anyone who hits a word they don't know.
+
+| Word                         | Meaning                                                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Admin panel**              | The private website where staff write, review and publish lessons.                                                                                          |
+| **Anon key**                 | A public Supabase key that's safe to put in the app. It only allows what RLS permits.                                                                       |
+| **Audit log**                | A table that records who changed what and when. It can't be edited.                                                                                         |
+| **CI**                       | "Continuous integration": automatic checks GitHub runs on every code change.                                                                                |
+| **Content schema**           | The rules for what a valid unit, lesson and exercise looks like (`packages/content-schema`). Every tool checks content against it.                          |
+| **Design tokens**            | The single file listing every colour, size and spacing value the app uses.                                                                                  |
+| **Docker**                   | Software that runs a mini copy of Supabase on your own computer for testing.                                                                                |
+| **EAS**                      | Expo Application Services: builds the app in the cloud and sends it to the stores.                                                                          |
+| **Environment**              | A separate copy of the system: local, staging or production.                                                                                                |
+| **Expo / Expo Go**           | The toolkit the app is built with. Expo Go is an app that can run early versions of Scaffold without a full build.                                          |
+| **Migration**                | A numbered file that changes the database's structure. Migrations run in order and are never edited after release.                                          |
+| **Monorepo**                 | One code repository holding several projects (the phone app, admin panel and shared code).                                                                  |
+| **PostHog**                  | The service that counts anonymous app events.                                                                                                               |
+| **Remote config**            | Settings in the `app_config` table that change the app without an app update.                                                                               |
+| **RLS (Row Level Security)** | Database rules that decide which rows each person can see or change.                                                                                        |
+| **RPC**                      | "Remote procedure call": the app asking the database to run one of its functions, like `get_my_progress`.                                                   |
+| **Seed**                     | Starter data loaded into the local database only.                                                                                                           |
+| **Sentry**                   | The service that records crashes.                                                                                                                           |
+| **Service-role key**         | A Supabase master key that skips RLS. Never put it in the app or in git.                                                                                    |
+| **Source maps**              | Files that turn a crash report back into readable code locations.                                                                                           |
+| **Staging**                  | The online test copy of the system.                                                                                                                         |
+| **Streak freeze**            | Covers one missed day so the streak isn't lost. A user can hold up to 2.                                                                                    |
+| **Supabase**                 | The backend service: accounts, database, file storage and server functions.                                                                                 |
+| **Unit / Lesson / Exercise** | How content is organised. A unit (e.g. "GST basics") has lessons. Each lesson is a short stack of exercises, like a true/false question or a teaching card. |
+| **WCAG AA**                  | An accessibility standard. Here it means text must be dark or light enough against its background to read easily.                                           |
+| **XP**                       | "Experience points": points for finishing lessons. 10 per lesson, plus 5 for a perfect score.                                                               |
+| **YAML**                     | A plain-text file format that's easy for people to read. Used for lesson files in `content/`.                                                               |
+| **Zod**                      | The code library used to write the content schema and check content against it.                                                                             |

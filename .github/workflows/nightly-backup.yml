@@ -1,0 +1,53 @@
+# Nightly database backup (prompt §14) while Supabase is on the free plan,
+# which has no managed backups. Restore steps: docs/troubleshooting/restore-a-backup.md.
+#
+# Needs these repository secrets (GitHub → Settings → Secrets and variables → Actions):
+#   STAGING_DB_URL, PRODUCTION_DB_URL  Supabase → Project Settings → Database → Connection string (session pooler)
+#   BACKUP_PASSPHRASE                  a long random passphrase, also kept in the owner's password manager
+#
+# Backups are encrypted (AES-256) before upload and kept as private workflow
+# artifacts for 30 days. Without the passphrase they cannot be read.
+name: Nightly backup
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # 14:00 UTC = 2–3am NZ time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [staging, production]
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Dump and encrypt
+        env:
+          DB_URL: ${{ matrix.target == 'production' && secrets.PRODUCTION_DB_URL || secrets.STAGING_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::warning::No backup taken for ${{ matrix.target }}: DB URL or BACKUP_PASSPHRASE secret is not set yet."
+            exit 0
+          fi
+          mkdir backup
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
+          tar -czf backup.tar.gz backup
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "scaffold-${{ matrix.target }}.tar.gz.gpg" backup.tar.gz
+          rm -rf backup backup.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scaffold-${{ matrix.target }}-${{ github.run_id }}
+          path: scaffold-${{ matrix.target }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: ignore

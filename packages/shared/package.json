@@ -1,0 +1,16 @@
+{
+  "name": "@scaffold/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure logic shared by the mobile app, admin panel, CLI and tests.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "fixture-unit-aaaa",
+  "course": "test-course",
+  "title": "Fixture unit (tests only, not real content)",
+  "factsAsOf": "2026-12-01",
+  "lessons": [
+    {
+      "id": "fixture-lesson-bbbb",
+      "title": "Fixture lesson",
+      "exercises": [
+        { "id": "card-cccc", "type": "info_card", "body": "Fixture teaching card." },
+        {
+          "id": "choice-dddd",
+          "type": "multiple_choice",
+          "prompt": "Pick B",
+          "options": ["A", "B", "C"],
+          "answer": 1,
+          "explanation": "B is the fixture answer."
+        },
+        {
+          "id": "tf-eeee",
+          "type": "true_false",
+          "statement": "This is a fixture.",
+          "answer": true,
+          "explanation": "It is."
+        },
+        {
+          "id": "number-ffff",
+          "type": "number_input",
+          "prompt": "Type 150",
+          "answer": 150,
+          "tolerance": 1,
+          "format": "dollars",
+          "explanation": "150 is the fixture answer."
+        },
+        {
+          "id": "pairs-gggg",
+          "type": "match_pairs",
+          "prompt": "Match them",
+          "pairs": [
+            { "left": "1", "right": "one" },
+            { "left": "2", "right": "two" },
+            { "left": "3", "right": "three" }
+          ],
+          "explanation": "Numbers and words."
+        },
+        {
+          "id": "steps-hhhh",
+          "type": "order_steps",
+          "prompt": "Put in order",
+          "steps": ["First", "Second", "Third"],
+          "explanation": "Counting order."
+        },
+        {
+          "id": "calc-iiii",
+          "type": "calculator",
+          "prompt": "Try a number",
+          "inputs": [{ "name": "amount", "label": "Amount", "format": "dollars" }],
+          "formula": "round(amount * 0.15, 2)",
+          "resultLabel": "Result",
+          "resultFormat": "dollars"
+        }
+      ]
+    }
+  ]
+}
