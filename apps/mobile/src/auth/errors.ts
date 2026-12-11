@@ -11,11 +11,14 @@ export class FriendlyError extends Error {
 export const NOT_CONNECTED =
   "The app isn't connected to its server yet. If you're the developer, check apps/mobile/.env.";
 
-export function toFriendlyMessage(error: unknown): string {
+export function toFriendlyMessage(
+  error: unknown,
+  fallback = 'Something went wrong signing in. Give it another go.',
+): string {
   if (error instanceof FriendlyError) return error.friendly;
   const text = error instanceof Error ? error.message : String(error);
   if (/network|fetch|timed? ?out|offline/i.test(text)) {
     return "Can't reach the server. Check your signal and try again.";
   }
-  return 'Something went wrong signing in. Give it another go.';
+  return fallback;
 }

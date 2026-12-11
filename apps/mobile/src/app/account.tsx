@@ -1,5 +1,6 @@
 /**
  * Account (prompt §4.6), early version: who you're signed in as, and Log out.
+ * Opened from the settings button on Learn, or from Me when the shop is on.
  * Name editing, reminders, plan, privacy links and Delete account are added
  * later in phase 2; this screen doesn't show them until they work.
  */
@@ -27,14 +28,15 @@ export default function Account() {
   const provider = session?.user.app_metadata.provider as string | undefined;
 
   return (
-    <SafeAreaView style={[styles.root, { backgroundColor: colors.base }]}>
+    <SafeAreaView
+      edges={['bottom', 'left', 'right']}
+      style={[styles.root, { backgroundColor: colors.base }]}
+    >
       <ScrollView contentContainerStyle={styles.scroll}>
         <AppText variant="display" accessibilityRole="header">
           {profile?.first_name ? `Kia ora, ${profile.first_name}` : 'Kia ora'}
         </AppText>
-        <AppText color="textMuted">
-          You&apos;re signed in. Lessons and your streak arrive in later builds.
-        </AppText>
+        <AppText color="textMuted">You&apos;re signed in.</AppText>
 
         <Card>
           <AppText color="textMuted">Signed in with</AppText>

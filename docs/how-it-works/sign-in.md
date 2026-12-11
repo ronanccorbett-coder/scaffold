@@ -8,7 +8,7 @@
 
 - **Continue with Google.** The first time creates the account; after that it logs in.
 - After a first sign-in, two quick questions: first name (optional), then "Are you 18 or over?".
-- **Account** screen: shows how you signed in, with **Log out**.
+- **Account** screen: shows how you signed in, with **Log out**. Open it from the settings button on **Learn**, or **Me → Settings and account** when the shop is on.
 
 **Not built yet** (still to come in phase 2): guest mode ("Get started"), Sign in with Apple, email codes, "Save your progress" after the first lesson, name editing, and Delete account. Sign in with Apple **must** be added before any App Store build (Apple rule 4.8).
 

@@ -147,3 +147,29 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** Metro prints "expo-router contains an invalid package.json configuration … router-store". It comes from Sentry's optional Expo Router integration looking for a file that moved in expo-router 58. Metro falls back and everything works.
 - **Action:** Clears when Sentry updates. Harmless until then.
+
+---
+
+## Owner changes to the phase order (2026-12-04)
+
+### App shell, XP and streak pulled forward from phases 5 and 5b
+
+- **What:** Before finishing phase 2, the owner asked for the rest of the app to be built out: the Learn / Shop / Me tabs (addendum F.9), the Learn layout, and real XP and streak numbers. The `streaks` and `xp_events` tables, their security rules and `get_my_progress` were built now. Not built: `complete_lesson`, earning or using freezes, and the shop itself. They need lessons (phases 3–4) and chests (phase 5b).
+- **Why:** The owner wants to see where everything will live. They chose real (zero) numbers over sample numbers, which the project rules forbid.
+- **Rejected:** "Coming soon" cards with no backend (the owner preferred real data), and a dev-only mock with sample numbers (throwaway work).
+
+### Sign in with Apple deferred: Google only for now
+
+- **What:** The owner said to stick with Google sign-in for now. Guest mode, Apple and email codes are still in the plan.
+- **Watch out:** Apple requires Sign in with Apple in any app that offers Google sign-in (App Store guideline 4.8). It **must** be added before the first App Store build. TestFlight and Expo Go testing are unaffected.
+
+### The streak shown is worked out for today, on the server
+
+- **What:** `effective_streak` in the progress migration decides the streak shown today from the stored streak, the last active day and the freezes held. A streak with more missed days than freezes shows 0 straight away, before the next lesson resets it.
+- **Why:** Otherwise someone who stopped a week ago would still see their old streak. The server stays the source of truth, and the app does no maths.
+- **Rejected:** A nightly job that resets lapsed streaks (more moving parts and timezone-sensitive), and working it out in the app (breaks "server is the source of truth").
+
+### Tabs follow the `shop_enabled` switch, which is off on staging
+
+- **What:** As addendum F.9 says, Shop and Me only show when `shop_enabled` is on. With it off, Learn is the only screen, there's no tab bar, and a settings button on Learn opens Account. Until phase 5b, the Shop tab says plainly that the shop isn't open.
+- **Note:** `supabase/migrations/20261202000000_foundations.sql` points to `docs/guides/turn-the-shop-on-or-off.md`, which isn't written yet (phase 5b).

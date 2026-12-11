@@ -27,7 +27,8 @@ const queryClient = new QueryClient({
  * Decides which screens exist right now:
  * - signed out → Welcome and Log in
  * - signed in, hasn't answered the sign-up questions → the two questions
- * - signed in and set up → Account (Home arrives in phase 5)
+ * - signed in and set up → the tabs (Learn, plus Shop and Me when the shop is on),
+ *   with Account and Streak details on top
  */
 function Navigator() {
   const { colors, mode } = useTheme();
@@ -76,7 +77,19 @@ function Navigator() {
           <Stack.Screen name="onboarding/age" />
         </Stack.Protected>
         <Stack.Protected guard={signedIn && !needsQuestions}>
-          <Stack.Screen name="account" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="account"
+            options={{
+              headerShown: true,
+              title: 'Account',
+              headerBackTitle: 'Back',
+              headerTintColor: colors.text,
+              headerStyle: { backgroundColor: colors.base },
+              headerShadowVisible: false,
+            }}
+          />
+          <Stack.Screen name="streak" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </>
