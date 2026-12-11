@@ -90,6 +90,7 @@ function Navigator() {
             }}
           />
           <Stack.Screen name="streak" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="edit-name" options={{ presentation: 'modal' }} />
         </Stack.Protected>
       </Stack>
     </>

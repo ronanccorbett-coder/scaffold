@@ -8,11 +8,19 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { reportError } from '@/lib/monitoring';
 import { supabase } from '@/lib/supabase';
 
+import { FriendlyError, NOT_CONNECTED } from './errors';
+
 type AuthState = {
   session: Session | null;
   /** True until we've checked the keychain for a saved session. */
   loading: boolean;
+  /** Signed in as a guest (no Google yet). Guests save their progress by linking Google. */
+  isGuest: boolean;
+  /** "Get started": creates a guest account on the server. */
+  startAsGuest: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Deletes the account and all its data on the server, then signs out this phone. */
+  deleteAccount: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -37,6 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       session,
       loading,
+      isGuest: session?.user.is_anonymous === true,
+      startAsGuest: async () => {
+        if (!supabase) throw new FriendlyError(NOT_CONNECTED);
+        const { error } = await supabase.auth.signInAnonymously();
+        if (error) throw error;
+      },
+      deleteAccount: async () => {
+        if (!supabase) throw new FriendlyError(NOT_CONNECTED);
+        const { error } = await supabase.rpc('delete_my_account');
+        if (error) throw error;
+        // The account no longer exists, so just forget the session on this phone.
+        await supabase.auth.signOut({ scope: 'local' });
+      },
       signOut: async () => {
         if (!supabase) return;
         // 'local' signs out this phone only, and works even with no signal.

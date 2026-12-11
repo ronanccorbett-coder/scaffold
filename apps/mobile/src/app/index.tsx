@@ -2,37 +2,53 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useAuth } from '@/auth/AuthProvider';
+import { toFriendlyMessage } from '@/auth/errors';
 import { AppText } from '@/components/AppText';
-import { Card } from '@/components/Card';
+import { ErrorNote } from '@/components/ErrorNote';
 import { PressButton } from '@/components/PressButton';
 import { Screen } from '@/components/Screen';
 import { space } from '@/design/tokens';
+import { reportError } from '@/lib/monitoring';
 
 /**
- * Welcome screen (prompt §4.1). "Get started" starts a guest session and the
- * first lesson; guests and lessons aren't built yet, so it says so instead of
- * pretending. "I already have an account" opens Log in.
+ * Welcome screen (prompt §4.1).
+ * "Get started" creates a guest account straight away: no sign-up form. Guests
+ * answer the two quick questions, then land on Learn, and can save their progress
+ * with Google later (Account). "I already have an account" opens Log in.
  */
 export default function Welcome() {
-  const [notBuiltYet, setNotBuiltYet] = useState(false);
-  const showNotBuilt = () => setNotBuiltYet(true);
+  const { startAsGuest } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function getStarted() {
+    setBusy(true);
+    setError(null);
+    try {
+      // On success the navigator moves on by itself (the user is now signed in).
+      await startAsGuest();
+    } catch (e) {
+      reportError(e, { where: 'start as guest' });
+      setError(toFriendlyMessage(e, "Couldn't get you started. Give it another go."));
+      setBusy(false);
+    }
+  }
 
   return (
     <Screen
       footer={
         <>
-          {notBuiltYet ? (
-            <Card>
-              <AppText accessibilityLiveRegion="polite">
-                Not built yet. Guest mode and lessons arrive in later builds. For now, use &quot;I
-                already have an account&quot; to sign in with Google.
-              </AppText>
-            </Card>
-          ) : null}
-          <PressButton label="Get started" onPress={showNotBuilt} />
+          {error ? <ErrorNote message={error} /> : null}
+          <PressButton
+            label={busy ? 'Getting started…' : 'Get started'}
+            disabled={busy}
+            onPress={() => void getStarted()}
+          />
           <PressButton
             label="I already have an account"
             variant="secondary"
+            disabled={busy}
             onPress={() => router.push('/login')}
           />
         </>

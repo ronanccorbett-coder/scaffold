@@ -181,3 +181,40 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 - **Cost:** Apple Developer Program US$99/yr (now paid). Expo's free plan for builds and updates.
 - **Rejected:** Expo Go plus EAS Update (not documented as supported any more); a personal-account Expo project (`@ronancc/scaffold` was created by mistake and isn't used, so it's safe to delete on expo.dev).
 - **Note:** Builds set `SENTRY_DISABLE_AUTO_UPLOAD=true` (Expo's preview environment) until Sentry has a project and an auth token. Otherwise the build would fail trying to upload crash-report files.
+
+## Phase 2: finishing (2026-12-11)
+
+### Guests are Supabase anonymous users, and saving links Google
+
+- **What:** "Get started" calls Supabase's anonymous sign-in. "Save with Google" uses `linkIdentity`, which adds Google to the same account. The user ID stays the same, so XP and the streak carry over with no copying.
+- **Why:** Copying a guest's data into a new account (a "merge") is complicated and easy to get wrong. Linking keeps one account all the way through.
+- **Rejected:** A separate guest account plus a merge function.
+
+### A Google account that's already used can't take a guest's progress
+
+- **What:** If a guest tries to save to a Google account that already has a Scaffold account, the app explains this and suggests deleting the guest account, then logging in.
+- **Why:** Merging two accounts' streaks and XP needs rules the owner hasn't decided (whose streak wins?). It's rare at this stage, because guests are new users.
+- **Revisit:** If testers hit this often.
+
+### Guests can't log out
+
+- **What:** Account hides **Log out** for guests. They get **Save with Google** and **Delete account** instead.
+- **Why:** A guest who logs out can never get back into that account, so they'd lose their progress without realising.
+
+### Delete account is a database function, not a server function
+
+- **What:** `delete_my_account()` is a Postgres function that deletes the caller's own login. Their data goes with it automatically (cascading deletes).
+- **Why:** It's one small, tested SQL function, with no extra service to deploy or pay for.
+- **Rejected:** A Supabase Edge Function using the service-role key (more moving parts for the same result).
+- **Later:** When RevenueCat arrives (phase 6), deleting an account must also handle the subscription record. Note it then.
+
+### No CAPTCHA on guest sign-up yet
+
+- **What:** Anonymous sign-ins are limited to 30 an hour per IP address (Supabase's default), with no CAPTCHA.
+- **Why:** A CAPTCHA adds friction and setup that isn't needed for internal testing.
+- **Revisit:** Before public launch. Supabase recommends a CAPTCHA (for example Cloudflare Turnstile, free) for anonymous sign-ins.
+
+### The Maestro sign-in and deletion flows haven't been run
+
+- **What:** The plan's phase 2 finish line is "the Maestro auth and deletion flows pass". Maestro (automated tap-through tests) needs an iOS simulator (part of Xcode, which isn't installed) or an Android emulator. The screens are covered by component tests instead, and the database deletion by SQL tests.
+- **To do:** Install Xcode (free, about 15 GB) and Maestro, then write and run the flows. Tracked as open, not done.

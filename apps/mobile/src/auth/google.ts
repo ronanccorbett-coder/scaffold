@@ -23,14 +23,31 @@ export function googleRedirectUri(): string {
   return makeRedirectUri({ scheme: 'scaffold', path: 'auth/callback' });
 }
 
-export async function signInWithGoogle(): Promise<GoogleResult> {
+/**
+ * 'sign_in': log in, or create an account the first time.
+ * 'link': a guest saves their progress. Google is added to the guest's existing
+ * account, so the same user ID (and all their XP and streak) carries on.
+ */
+export type GoogleMode = 'sign_in' | 'link';
+
+/** Shown when a guest tries to save to a Google account that already has a Scaffold account. */
+export const GOOGLE_ALREADY_USED =
+  'That Google account already has a Scaffold account. To use it, delete this guest account, then log in with Google.';
+
+export async function signInWithGoogle(mode: GoogleMode = 'sign_in'): Promise<GoogleResult> {
   if (!supabase) throw new FriendlyError(NOT_CONNECTED);
   const redirectTo = googleRedirectUri();
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: { redirectTo, skipBrowserRedirect: true },
-  });
+  const { data, error } =
+    mode === 'link'
+      ? await supabase.auth.linkIdentity({
+          provider: 'google',
+          options: { redirectTo, skipBrowserRedirect: true },
+        })
+      : await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo, skipBrowserRedirect: true },
+        });
   if (error || !data.url) throw error ?? new Error('No sign-in URL returned');
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
@@ -39,6 +56,9 @@ export async function signInWithGoogle(): Promise<GoogleResult> {
   const url = new URL(result.url);
   const providerError = url.searchParams.get('error_description') ?? url.searchParams.get('error');
   if (providerError) {
+    if (mode === 'link' && /already|exists|linked/i.test(providerError)) {
+      throw new FriendlyError(GOOGLE_ALREADY_USED, providerError);
+    }
     throw new FriendlyError(
       "Google didn't let you in that time. Give it another go.",
       providerError,
@@ -49,5 +69,7 @@ export async function signInWithGoogle(): Promise<GoogleResult> {
 
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) throw exchangeError;
+  // Linking changes the account's providers; fetch the fresh user so screens update.
+  if (mode === 'link') await supabase.auth.refreshSession();
   return 'signed_in';
 }
