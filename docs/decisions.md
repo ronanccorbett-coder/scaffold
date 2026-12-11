@@ -249,3 +249,24 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 - **What:** This repo's git identity (`git config --local user.name/user.email`) is the GitHub account **ronanccorbett-coder**, using GitHub's private noreply address. Earlier commits were signed with a school email linked to a different GitHub account (Ronan-CC).
 - **Why:** Vercel's free (Hobby) plan only deploys commits made by the account that owns the Vercel project. Commits by Ronan-CC were refused ("Git author must have access to the project").
 - **Watch out:** A new Mac, or a fresh clone, needs the same two settings before committing. Otherwise Vercel will refuse the deploy again.
+
+### Admin access needs two-step login, enforced by the database (2026-12-11)
+
+- **What:** `has_admin_role()` returns true only when the session is **aal2**, meaning the person has entered an authenticator-app code. Every admin rule in the database uses it. The admin site also sends people to set up or enter their code, but that's for showing the right screen. The database is the lock.
+- **Why:** Prompt §14 requires two-factor login for admins. Checking it in the database means a password-only or stolen Google session can't read drafts or publish, even by going around the website.
+- **Rejected:** Checking only in the website (one bug away from bypass).
+
+### The admin panel turns off Next.js "Cache Components" (2026-12-11)
+
+- **What:** `cacheComponents` is off in `apps/admin/next.config.ts`.
+- **Why:** Every admin page depends on who's signed in, so nothing can be cached or pre-built. Cache Components would require wrapping every signed-in page in loading boundaries for no benefit.
+
+### Design tokens moved to `packages/shared` (2026-12-11)
+
+- **What:** `packages/shared/src/design-tokens.ts` is now the one design-tokens file. The app re-exports it from `apps/mobile/src/design/tokens.ts`, and the admin panel turns it into CSS variables.
+- **Why:** The admin panel (and its phone preview) must use exactly the same colours as the app, and the rule is "every style value comes from the design-tokens file".
+
+### The admin site on Vercel points at staging for now (2026-12-11)
+
+- **What:** https://admin-scaffold.vercel.app uses the **staging** Supabase project and shows a STAGING banner.
+- **Why:** There's no production Supabase project yet. When there is, either point this site at production and add a separate staging admin site, or add a staging-to-production "promote" step (still to design).
