@@ -4,7 +4,7 @@
 -- Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(58);
+select plan(60);
 
 -- ── People ─────────────────────────────────────────────────
 -- author, reviewer, publisher, someone who is author+reviewer, and a learner.
@@ -39,7 +39,7 @@ create temp table t (k text primary key, v text);
 grant all on t to authenticated, anon;
 
 create function pg_temp.act_as(uid text) returns void language sql as $$
-  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 $$;
 create function pg_temp.hash() returns text language sql as $$
   select content_hash from public.content_units where id = 'gst-basics-ab12';
@@ -51,6 +51,12 @@ set local role authenticated;
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000005'); -- learner
 select throws_ok($$ select public.save_unit(pg_temp.unit('X')) $$, '42501', null, 'a learner cannot save units');
 select throws_ok($$ select * from public.prepare_release() $$, '42501', null, 'a learner cannot publish');
+
+select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal1"}', true);
+select throws_ok($$ select public.save_unit(pg_temp.unit('X')) $$, '42501', null,
+  'an author who has not entered their authenticator code (aal1) cannot save');
+select is((select array_agg(r::text) from public.my_admin_roles() r), array['author'],
+  'but the admin site can still see their role, to ask for the code');
 
 select pg_temp.act_as('a0000000-0000-0000-0000-000000000001'); -- author
 select throws_ok(

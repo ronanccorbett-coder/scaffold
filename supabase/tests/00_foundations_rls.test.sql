@@ -2,7 +2,7 @@
 -- Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 -- Two ordinary users and one publisher.
 insert into auth.users (id, email) values
@@ -129,6 +129,14 @@ select throws_ok($$ select * from public.profiles $$, '42501', null, 'anon canno
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
+update public.app_config set value = 'true' where key = 'paywall_enabled';
+select is(
+  (select value from public.app_config where key = 'paywall_enabled'),
+  'false'::jsonb,
+  'without two-step login (aal2), even a publisher cannot change config'
+);
+
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated","aal":"aal2"}', true);
 
 update public.app_config set value = 'true' where key = 'sponsor_slot_enabled';
 select is(
