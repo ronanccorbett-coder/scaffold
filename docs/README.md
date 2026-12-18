@@ -22,6 +22,7 @@ Go to [troubleshooting](troubleshooting/). Each page follows the same steps: **S
 | [Google sign-in hangs in Expo Go](troubleshooting/google-sign-in-expo-go.md)       | When the Google pop-up won't return to the app                    | Written (phase 2)                            |
 | [The local database won't start](troubleshooting/local-database-wont-start.md)     | Docker and version problems with `npm run db:start`               | Written (phase 2)                            |
 | [Install and update the staging app](guides/install-and-update-the-staging-app.md) | Real app on a test iPhone, and sending it changes                 | Written (phase 2)                            |
+| [Write a lesson in the editor](guides/write-a-lesson.md)                           | Creating units, cards, previewing and saving                      | Written (phase 3)                            |
 | [Add an admin](guides/add-an-admin.md)                                             | Giving someone access to the lesson editor                        | Written (phase 3)                            |
 | [Sign-up and log-in](how-it-works/sign-in.md)                                      | Google sign-in, sign-up questions, sessions                       | Partly written (phase 2, in progress)        |
 | Lessons and exercise types                                                         |                                                                   | Phase 4                                      |

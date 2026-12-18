@@ -106,3 +106,25 @@ export function formatNumber(value: number, format: 'number' | 'dollars' | 'perc
   if (format === 'percent') return `${text}%`;
   return text;
 }
+
+/**
+ * The correct answer as lines of text, for the feedback sheet after a miss
+ * (prompt §4.4: "shows the correct answer plus a one or two sentence explanation").
+ */
+export function correctAnswerLines(ex: Exercise): string[] {
+  switch (ex.type) {
+    case 'multiple_choice':
+      return [ex.options[ex.answer] ?? ''];
+    case 'true_false':
+      return [ex.answer ? 'True' : 'False'];
+    case 'number_input':
+      return [formatNumber(ex.answer, ex.format)];
+    case 'match_pairs':
+      return ex.pairs.map((p) => `${p.left} → ${p.right}`);
+    case 'order_steps':
+      return ex.steps.map((s, i) => `${i + 1}. ${s}`);
+    case 'info_card':
+    case 'calculator':
+      return [];
+  }
+}

@@ -1,3 +1,6 @@
+import Link from 'next/link';
+
+import { hasRole, requireAdmin } from '@/lib/admin';
 import { supabaseServer } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Units · Scaffold admin' };
@@ -23,6 +26,7 @@ type Row = {
 };
 
 export default async function UnitsPage() {
+  const admin = await requireAdmin();
   const supabase = await supabaseServer();
   const [{ data: units, error }, { data: freshness }] = await Promise.all([
     supabase.from('content_units').select('id, title, status, live, updated_at').order('position'),
@@ -33,15 +37,22 @@ export default async function UnitsPage() {
 
   return (
     <>
-      <h1>Units</h1>
+      <div className="page-head">
+        <h1>Units</h1>
+        {hasRole(admin, 'author') ? (
+          <Link href="/units/new" className="button primary as-link">
+            New unit
+          </Link>
+        ) : null}
+      </div>
       {!units || units.length === 0 ? (
         <div className="card">
           <p>
             <strong>No units yet.</strong>
           </p>
           <p className="muted">
-            The lesson editor (creating and editing units) is being built next. Until then, this
-            list is empty.
+            Click <strong>New unit</strong> to start one. Review and publishing are still being
+            built, so units can&apos;t reach the app yet.
           </p>
         </div>
       ) : (
@@ -58,7 +69,9 @@ export default async function UnitsPage() {
           <tbody>
             {(units as Row[]).map((u) => (
               <tr key={u.id}>
-                <td>{u.title}</td>
+                <td>
+                  <Link href={`/units/${u.id}`}>{u.title}</Link>
+                </td>
                 <td>
                   <span className={`pill pill-${u.status}`}>
                     {statusLabel[u.status] ?? u.status}

@@ -13,9 +13,11 @@
 | **Content schema**           | The rules for what a valid unit, lesson and exercise looks like (`packages/content-schema`). Every tool checks content against it.                          |
 | **Design tokens**            | The single file listing every colour, size and spacing value the app uses.                                                                                  |
 | **Docker**                   | Software that runs a mini copy of Supabase on your own computer for testing.                                                                                |
+| **Draft**                    | A unit that's being written. Drafts never reach the app; only approved copies do.                                                                           |
 | **EAS**                      | Expo Application Services: builds the app in the cloud and sends it to the stores.                                                                          |
 | **Environment**              | A separate copy of the system: local, staging or production.                                                                                                |
 | **Expo / Expo Go**           | The toolkit the app is built with. Expo Go is an app that can run early versions of Scaffold without a full build.                                          |
+| **Hash**                     | A short fingerprint of a document. If even one letter changes, the hash changes, so it's used to spot edits and stop people overwriting each other.         |
 | **Migration**                | A numbered file that changes the database's structure. Migrations run in order and are never edited after release.                                          |
 | **Monorepo**                 | One code repository holding several projects (the phone app, admin panel and shared code).                                                                  |
 | **PostHog**                  | The service that counts anonymous app events.                                                                                                               |
@@ -29,6 +31,8 @@
 | **Staging**                  | The online test copy of the system.                                                                                                                         |
 | **Streak freeze**            | Covers one missed day so the streak isn't lost. A user can hold up to 2.                                                                                    |
 | **Supabase**                 | The backend service: accounts, database, file storage and server functions.                                                                                 |
+| **Teaching card**            | A short card (up to 40 words) that explains one idea. Not scored. Called `info_card` in the code.                                                           |
+| **Tolerance**                | On a "type a number" card, how far off an answer can be and still count as right.                                                                           |
 | **Unit / Lesson / Exercise** | How content is organised. A unit (e.g. "GST basics") has lessons. Each lesson is a short stack of exercises, like a true/false question or a teaching card. |
 | **WCAG AA**                  | An accessibility standard. Here it means text must be dark or light enough against its background to read easily.                                           |
 | **XP**                       | "Experience points": points for finishing lessons. 10 per lesson, plus 5 for a perfect score.                                                               |

@@ -1,4 +1,4 @@
-import { brand, radius, space } from '@scaffold/shared/design-tokens';
+import { brand, minTapTarget, radius, space, type } from '@scaffold/shared/design-tokens';
 import type { Metadata } from 'next';
 
 import { env } from '@/lib/env';
@@ -23,7 +23,8 @@ function tokenCss(): string {
       .join('') +
     Object.entries(radius)
       .map(([k, v]) => `--radius-${k}:${v}px;`)
-      .join('');
+      .join('') +
+    `--tap:${minTapTarget}px;--text-body:${type.body.size}px;--text-title:${type.title.size}px;--text-display:${type.display.size}px;`;
   return `:root{${vars('light')}${sizes}}@media (prefers-color-scheme: dark){:root{${vars('dark')}}}`;
 }
 

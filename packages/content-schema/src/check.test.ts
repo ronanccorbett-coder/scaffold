@@ -5,6 +5,7 @@ import {
   checkMatchPairs,
   checkNumberInput,
   checkOrderSteps,
+  correctAnswerLines,
   formatNumber,
   parseNumberInput,
   runCalculator,
@@ -100,4 +101,21 @@ describe('formatting numbers', () => {
   ] as const)('%s as %s → %s', (value, format, text) =>
     expect(formatNumber(value, format)).toBe(text),
   );
+});
+
+describe('showing the correct answer', () => {
+  it('gives readable lines for each scored type', () => {
+    expect(correctAnswerLines(ex[1]!)).toHaveLength(1);
+    expect(correctAnswerLines(ex[2]!)).toEqual(['True']);
+    expect(correctAnswerLines(numberEx)).toEqual(['$150']);
+    expect(correctAnswerLines(pairsEx)[0]).toBe(
+      `${pairsEx.pairs[0]!.left} → ${pairsEx.pairs[0]!.right}`,
+    );
+    expect(correctAnswerLines(stepsEx)[0]).toBe(`1. ${stepsEx.steps[0]}`);
+  });
+
+  it('has nothing to show for unscored cards', () => {
+    expect(correctAnswerLines(ex[0]!)).toEqual([]);
+    expect(correctAnswerLines(calcEx)).toEqual([]);
+  });
 });
