@@ -1,7 +1,7 @@
 # Content pipeline: draft → review → publish → rollback
 
 **What this is:** how a lesson unit goes from being written to being in learners' apps, and how we make sure published lessons never vanish, half-appear or change unnoticed.
-**Where it lives:** the database part is in `supabase/migrations/20261212000000_content.sql` (tables `content_units`, `content_reviews`, `content_releases`, `content_current`; bucket `content-releases`). The lesson editor (admin panel) and the app's download side are being built next (phases 3 and 4).
+**Where it lives:** the database part is in `supabase/migrations/20261212000000_content.sql` (tables `content_units`, `content_reviews`, `content_releases`, `content_current`; bucket `content-releases`). The lesson editor is in `apps/admin` (see [Write a lesson](../guides/write-a-lesson.md)). Answer marking and lesson flow are shared with the app in `packages/content-schema/src/check.ts` and `flow.ts`. The app's download side is phase 4.
 **Who needs it:** the publisher, support ("a lesson is missing") and developers.
 
 ## The flow
@@ -39,4 +39,4 @@ flowchart LR
 
 ## Not built yet
 
-The lesson editor (phase 3), the command-line tool (phase 3), promoting from staging to production (phase 3), and the app downloading, checking and storing releases on the phone (phase 4).
+Review and publish screens in the editor (phase 3), the command-line tool (phase 3), promoting from staging to production (phase 3), and the app downloading, checking and storing releases on the phone (phase 4).

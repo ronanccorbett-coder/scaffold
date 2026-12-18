@@ -270,3 +270,31 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** https://admin-scaffold.vercel.app uses the **staging** Supabase project and shows a STAGING banner.
 - **Why:** There's no production Supabase project yet. When there is, either point this site at production and add a separate staging admin site, or add a staging-to-production "promote" step (still to design).
+
+### Answer marking and lesson flow are shared code (2026-12-18)
+
+- **What:** How answers are marked (`check.ts`) and how a lesson runs, with wrong answers repeated once at the end (`flow.ts`), live in `packages/content-schema`. The editor's preview uses them now, and the app's lesson player will use them in phase 4.
+- **Why:** If the preview and the app marked answers differently, authors would test one thing and learners would get another. One copy, tested once, can't disagree with itself.
+- **Rejected:** Writing the marking twice (once for the web, once for the phone).
+
+### The editor saves when you press Save, not automatically (2026-12-18)
+
+- **What:** Changes stay in the browser until **Save** (or Cmd+S). Leaving with unsaved changes asks first.
+- **Why:** Each save of an approved unit sends it back to draft, and every save is a line in the audit log. Autosave would reset approvals on every keystroke and flood the history. An explicit save is also simpler to reason about when two people edit.
+- **Rejected:** Autosave every few seconds.
+
+### Cards are reordered with up and down buttons, not drag and drop (2026-12-18)
+
+- **What:** Lessons, cards, steps and options move with ↑ and ↓ buttons.
+- **Why:** Simpler, works with a keyboard and screen readers, and needs no extra library. Drag and drop can be added later if authors want it.
+
+### Drafts may be unfinished; review needs them finished (2026-12-18)
+
+- **What:** The database only checks a draft's basic shape, so authors can save half-written units. The full content rules are shown live in the editor, and (next piece) sending for review and approving will refuse a unit that breaks them.
+- **Why:** Writing a lesson takes several sittings. Forcing every save to be perfect would lose work.
+
+### The phone preview is a close copy, not the real app (2026-12-18)
+
+- **What:** The admin panel draws cards with web code that uses the app's design tokens, sizes and marking rules. It's not the React Native app itself.
+- **Why:** Running the real app inside a web page (React Native Web) would pull the whole app into the admin site for a small gain. Marking, flow and wording are shared exactly; only fonts and animations differ.
+- **Rejected:** Embedding the app with React Native Web.
