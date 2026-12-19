@@ -1,13 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { CheckSquareIcon, SquareIcon } from 'phosphor-react-native';
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSequence,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
@@ -17,7 +16,7 @@ import { border, iconSize, minTapTarget, motion, radius, space } from '@/design/
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 /**
- * A chunky answer tile. It squashes a little when pressed and pops when picked
+ * A chunky answer tile. It presses in slightly while held, like the 3D buttons
  * (no movement under Reduce Motion). Selected shows a thicker orange border AND
  * bold text, plus a ticked box for "select all", so it's never colour alone.
  */
@@ -45,12 +44,6 @@ export function Choice({
   const scale = useSharedValue(1);
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
-  useEffect(() => {
-    if (selected && !reduceMotion) {
-      scale.value = withSequence(withSpring(1.04, motion.spring), withSpring(1, motion.spring));
-    }
-  }, [selected, reduceMotion, scale]);
-
   return (
     <AnimatedPressable
       accessibilityRole={checkbox ? 'checkbox' : 'button'}
@@ -58,10 +51,10 @@ export function Choice({
       accessibilityState={checkbox ? { checked: selected, disabled } : { selected, disabled }}
       disabled={disabled}
       onPressIn={() => {
-        if (!reduceMotion) scale.value = withSpring(0.96, motion.spring);
+        if (!reduceMotion) scale.value = withTiming(0.97, { duration: motion.fast / 2 });
       }}
       onPressOut={() => {
-        if (!reduceMotion) scale.value = withSpring(1, motion.spring);
+        if (!reduceMotion) scale.value = withTiming(1, { duration: motion.fast });
       }}
       onPress={() => {
         // A light tick you can feel. Optional: never let a missing buzz break a tap.

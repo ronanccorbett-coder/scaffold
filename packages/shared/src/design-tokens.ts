@@ -230,8 +230,8 @@ export const iconSize = {
 export const motion = {
   fast: 120,
   normal: 220,
-  /** Bouncy-but-quick spring for sheets, pops and slides (addendum D: "bouncy but fast feedback"). */
-  spring: { damping: 15, stiffness: 260, mass: 0.7 },
+  /** How far things slide in, in points. Small, so it reads as a nudge, not a fly-in. */
+  slide: 16,
   /** How far a wrong answer shakes, in points. */
-  shake: 10,
+  shake: 6,
 } as const;

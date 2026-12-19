@@ -20,10 +20,10 @@ import { CheckCircleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
+  Easing,
   FadeIn,
-  SlideInDown,
-  SlideInRight,
-  ZoomIn,
+  FadeInDown,
+  FadeInRight,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -63,7 +63,7 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
   const reduceMotion = useReducedMotion();
   const shakeX = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shakeX.value }] }));
-  const d = motion.fast / 2;
+  const d = motion.fast / 3;
 
   function check() {
     if (!response) return;
@@ -89,10 +89,8 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
       style={styles.root}
       entering={
         reduceMotion
-          ? FadeIn.duration(motion.normal)
-          : SlideInRight.springify()
-              .damping(motion.spring.damping)
-              .stiffness(motion.spring.stiffness)
+          ? FadeIn.duration(motion.fast)
+          : FadeInRight.duration(motion.normal).easing(Easing.out(Easing.cubic))
       }
     >
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -112,9 +110,7 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
           entering={
             reduceMotion
               ? FadeIn.duration(motion.fast)
-              : SlideInDown.springify()
-                  .damping(motion.spring.damping)
-                  .stiffness(motion.spring.stiffness)
+              : FadeInDown.duration(motion.normal).easing(Easing.out(Easing.cubic))
           }
           style={[
             styles.sheet,
@@ -122,7 +118,7 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
           ]}
         >
           <View style={styles.sheetTitle} accessible accessibilityRole="header">
-            <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify().damping(10)}>
+            <Animated.View entering={FadeIn.duration(motion.fast)}>
               {result ? (
                 <CheckCircleIcon weight="fill" size={iconSize.md} color={colors.correctText} />
               ) : (
@@ -542,7 +538,6 @@ function SelectAllBody({ exercise, seed, onResponse, locked }: Of<'select_all'>)
 
 function SortBucketsBody({ exercise, seed, onResponse, locked }: Of<'sort_buckets'>) {
   const { colors } = useTheme();
-  const reduceMotion = useReducedMotion();
   const order = useMemo(
     () =>
       shuffled(
@@ -567,7 +562,7 @@ function SortBucketsBody({ exercise, seed, onResponse, locked }: Of<'sort_bucket
       {next ? (
         <Animated.View
           key={next}
-          entering={reduceMotion ? FadeIn.duration(motion.fast) : ZoomIn.springify().damping(14)}
+          entering={FadeIn.duration(motion.fast)}
           style={[styles.sortCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
           accessibilityLabel={`Where does this go? ${next}`}
           accessible

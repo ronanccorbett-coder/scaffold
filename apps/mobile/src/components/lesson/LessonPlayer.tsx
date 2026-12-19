@@ -21,12 +21,13 @@ import { XIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
+  Easing,
   FadeIn,
-  ZoomIn,
+  FadeInDown,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -96,25 +97,27 @@ function ProgressFill({ pct }: { pct: number }) {
   const reduceMotion = useReducedMotion();
   const width = useSharedValue(pct);
   useEffect(() => {
-    width.value = reduceMotion ? pct : withSpring(pct, motion.spring);
+    width.value = reduceMotion
+      ? pct
+      : withTiming(pct, { duration: motion.normal, easing: Easing.out(Easing.cubic) });
   }, [pct, reduceMotion, width]);
   const style = useAnimatedStyle(() => ({ width: `${width.value}%` }));
   return <Animated.View style={[styles.fill, { backgroundColor: colors.primary }, style]} />;
 }
 
-/** Counts up to `target` over about 0.7 s. Shows the final number at once under Reduce Motion. */
+/** Counts up to `target` over about half a second. Shows the final number at once under Reduce Motion. */
 function useCountUp(target: number): number {
   const reduceMotion = useReducedMotion();
   const [value, setValue] = useState(reduceMotion ? target : 0);
   useEffect(() => {
     if (reduceMotion || target === 0) return setValue(target);
-    const steps = 20;
+    const steps = 15;
     let i = 0;
     const timer = setInterval(() => {
       i += 1;
       setValue(Math.round((target * i) / steps));
       if (i >= steps) clearInterval(timer);
-    }, 35);
+    }, 33);
     return () => clearInterval(timer);
   }, [target, reduceMotion]);
   return value;
@@ -128,7 +131,11 @@ function Complete({ run, onContinue }: { run: LessonRun; onContinue: () => void 
     <Animated.View style={styles.complete} entering={FadeIn.duration(motion.normal)}>
       <View style={styles.completeBody}>
         <Animated.View
-          entering={reduceMotion ? undefined : ZoomIn.springify().damping(motion.spring.damping)}
+          entering={
+            reduceMotion
+              ? undefined
+              : FadeInDown.duration(motion.normal).easing(Easing.out(Easing.cubic))
+          }
         >
           <AppText variant="display" align="center" accessibilityRole="header">
             Lesson complete
