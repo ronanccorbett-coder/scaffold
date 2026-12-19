@@ -40,7 +40,8 @@ The bots get a fresh random password and a fresh authenticator every run, so no 
    npm run content:test-unit -- --target staging
    ```
    It prints each step and ends with "Activated release N".
-4. **On your iPhone:** fully close Scaffold and reopen it. The Learn tab shows the test unit. If it doesn't, close and reopen once more.
+4. **Optional check:** `npm run content:check-download -- --target staging` runs the app's real download code against staging, using only the public key, and prints what a phone would get.
+5. **On your iPhone:** fully close Scaffold and reopen it. The Learn tab shows the test unit. If it doesn't, close and reopen once more.
 
 ## Steps: local (developers)
 

@@ -28,6 +28,9 @@ export function MfaSetup() {
       const { data, error: e } = await mfa.enroll({
         factorType: 'totp',
         friendlyName: 'Scaffold admin',
+        // Shown in the authenticator app. Without it Supabase uses the Site URL
+        // ("scaffold://", for the phone app), which it can't turn into a QR code.
+        issuer: 'Scaffold admin',
       });
       if (cancelled) return;
       if (e || !data) setError("Couldn't start authenticator setup. Reload the page to try again.");

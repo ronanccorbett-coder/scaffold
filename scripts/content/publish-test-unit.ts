@@ -182,6 +182,7 @@ async function botClient(t: Target, admin: SupabaseClient, bot: (typeof BOTS)[ke
   const { data: enrol, error: enrolErr } = await client.auth.mfa.enroll({
     factorType: 'totp',
     friendlyName: 'test bot',
+    issuer: 'Scaffold admin (test bot)',
   });
   if (enrolErr) throw enrolErr;
   const { error: verifyErr } = await client.auth.mfa.challengeAndVerify({
@@ -307,5 +308,13 @@ async function main() {
 }
 
 if (require.main === module) {
-  main().catch((e: unknown) => fail(e instanceof Error ? e.message : String(e)));
+  main().catch((e: unknown) => {
+    // Supabase returns some errors as plain objects ({ message, code, details }).
+    const err = e as { message?: string; code?: string; details?: string; hint?: string };
+    fail(
+      [err.message ?? String(e), err.code && `code ${err.code}`, err.details, err.hint]
+        .filter(Boolean)
+        .join(' · '),
+    );
+  });
 }

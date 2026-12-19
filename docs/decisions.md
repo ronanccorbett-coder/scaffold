@@ -327,3 +327,14 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** Units appear as cards with a tappable row per lesson.
 - **Why:** The Duolingo-style path needs to know which lessons are done, current or locked, and that needs lesson completion (phase 5). Showing a path with made-up states would be faking it.
+
+### The service role is granted the admin tables explicitly (2026-12-19)
+
+- **What:** Migration `20261219000000_service_role_admin_grants.sql` gives the service role select, insert and update on `admin_roles` and `admin_profiles`, and nothing else.
+- **Why:** Newer Supabase projects (like staging) no longer give the service role access to new tables automatically. The local copy still does, so this only showed up on staging. The test-unit script needs these two tables to set up its bots.
+- **Rejected:** Granting the service role everything (more than anything needs).
+
+### Authenticator setup names itself "Scaffold admin" (2026-12-19)
+
+- **What:** Enrolling an authenticator passes `issuer: 'Scaffold admin'`.
+- **Why:** Without it Supabase uses the project's Site URL as the name, and ours is `scaffold://` (for the phone app's sign-in). Supabase can't make a QR code from that, so authenticator setup failed on staging. This would have blocked the owner's own admin login.
