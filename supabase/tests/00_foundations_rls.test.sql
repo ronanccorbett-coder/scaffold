@@ -2,7 +2,7 @@
 -- Run with: npm run db:test
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 
 -- Two ordinary users and one publisher.
 insert into auth.users (id, email) values
@@ -151,6 +151,12 @@ select throws_ok(
   'P0001',
   'audit_log is append-only',
   'nobody can delete audit history'
+);
+
+select ok(
+  has_table_privilege('service_role', 'public.admin_roles', 'INSERT')
+    and has_table_privilege('service_role', 'public.admin_profiles', 'UPDATE'),
+  'server tools (service role) can set up admins (granted explicitly; newer projects do not auto-grant)'
 );
 
 select * from finish();

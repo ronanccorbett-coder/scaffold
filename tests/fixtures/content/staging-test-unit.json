@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "id": "test-unit-staging-t3st",
+  "course": "test-only",
+  "title": "TEST UNIT: not real content",
+  "summary": "A dummy unit for testing the lesson player on staging. Never for real learners.",
+  "factsAsOf": "2026-12-19",
+  "lessons": [
+    {
+      "id": "test-every-card-type-t3s1",
+      "title": "Test: every card type",
+      "exercises": [
+        {
+          "id": "test-info-card-t3s2",
+          "type": "info_card",
+          "title": "Test card",
+          "body": "This is a test teaching card. Real lessons, written and checked by people, will replace it."
+        },
+        {
+          "id": "test-multiple-choice-t3s3",
+          "type": "multiple_choice",
+          "prompt": "Test question: which one is the letter B?",
+          "options": ["A", "B", "C"],
+          "answer": 1,
+          "explanation": "This is a test. The answer is B."
+        },
+        {
+          "id": "test-true-false-t3s4",
+          "type": "true_false",
+          "statement": "This is a test statement. The right answer is True.",
+          "answer": true,
+          "explanation": "This is a test. The answer is True."
+        },
+        {
+          "id": "test-number-input-t3s5",
+          "type": "number_input",
+          "prompt": "Test: type 150 (anything from 149 to 151 counts).",
+          "answer": 150,
+          "tolerance": 1,
+          "format": "dollars",
+          "explanation": "This is a test. The answer is 150."
+        },
+        {
+          "id": "test-match-pairs-t3s6",
+          "type": "match_pairs",
+          "prompt": "Test: match each number to its word.",
+          "pairs": [
+            { "left": "1", "right": "one" },
+            { "left": "2", "right": "two" },
+            { "left": "3", "right": "three" }
+          ],
+          "explanation": "This is a test. Each number goes with its word."
+        },
+        {
+          "id": "test-order-steps-t3s7",
+          "type": "order_steps",
+          "prompt": "Test: put these in order.",
+          "steps": ["First", "Second", "Third", "Fourth"],
+          "explanation": "This is a test. They go First, Second, Third, Fourth."
+        },
+        {
+          "id": "test-calculator-t3s8",
+          "type": "calculator",
+          "prompt": "Test calculator: type any number to see it doubled.",
+          "inputs": [
+            { "name": "amount", "label": "Any number", "format": "number", "default": 10 }
+          ],
+          "formula": "amount * 2",
+          "resultLabel": "Doubled",
+          "resultFormat": "number"
+        }
+      ]
+    },
+    {
+      "id": "test-short-lesson-t3s9",
+      "title": "Test: short lesson",
+      "exercises": [
+        {
+          "id": "test-short-info-t3sa",
+          "type": "info_card",
+          "body": "A second test lesson, to check the list shows more than one lesson."
+        },
+        {
+          "id": "test-short-tf-t3sb",
+          "type": "true_false",
+          "statement": "Test: the right answer here is False.",
+          "answer": false,
+          "explanation": "This is a test. The answer is False."
+        }
+      ]
+    }
+  ]
+}

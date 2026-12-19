@@ -1,6 +1,7 @@
 /**
- * A repeatable shuffle for the preview: the same seed always gives the same
- * order (so the page renders the same on the server and in the browser), and a
+ * A repeatable shuffle: the same seed always gives the same
+ * order (the admin preview renders the same on the server and in the browser;
+ * the app passes a fresh random seed each time a card opens), and a
  * list of 2+ items never comes back in its original order, otherwise an
  * "order the steps" card would already be solved.
  */
