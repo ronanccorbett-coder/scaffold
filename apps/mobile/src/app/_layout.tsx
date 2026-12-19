@@ -91,6 +91,10 @@ function Navigator() {
           />
           <Stack.Screen name="streak" options={{ presentation: 'modal' }} />
           <Stack.Screen name="edit-name" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="lesson/[id]"
+            options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+          />
         </Stack.Protected>
       </Stack>
     </>

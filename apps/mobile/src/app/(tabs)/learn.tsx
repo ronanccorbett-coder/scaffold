@@ -1,10 +1,10 @@
 /**
  * Learn (Home, prompt §5): XP in the top bar, the streak as the hero, then the path.
  *
- * The streak and XP are real: they come from the server (get_my_progress) and are
- * 0 until lessons exist. The path shows the "No lessons yet" empty state because no
- * content is published; the content system (phase 3) and lesson player (phase 4)
- * will fill it with modules and lesson nodes.
+ * The streak and XP are real: they come from the server (get_my_progress). The
+ * path lists the units and lessons in the release stored on the phone
+ * (src/content). It's a plain list for now; the Duolingo-style path with
+ * completed/current/locked nodes comes with lesson completion in phase 5.
  */
 import { router } from 'expo-router';
 import { GearSixIcon, LightningIcon, SnowflakeIcon } from 'phosphor-react-native';
@@ -13,11 +13,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAppConfig } from '@/api/config';
 import { useProgress, type Progress } from '@/api/progress';
+import type { ReleaseBundle } from '@scaffold/content-schema';
+import { CaretRightIcon } from 'phosphor-react-native';
 import { toFriendlyMessage } from '@/auth/errors';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { PlaceholderTile } from '@/components/PlaceholderTile';
 import { StatusScreen } from '@/components/StatusScreen';
+import { useContent } from '@/content/useContent';
 import { useTheme } from '@/design/theme';
 import { border, iconSize, minTapTarget, radius, space } from '@/design/tokens';
 
@@ -25,6 +28,7 @@ export default function Learn() {
   const { colors } = useTheme();
   const { shopEnabled } = useAppConfig();
   const progress = useProgress();
+  const content = useContent();
 
   if (progress.isPending) return <StatusScreen kind="loading" />;
   if (progress.isError) {
@@ -74,15 +78,51 @@ export default function Learn() {
         <AppText variant="title" accessibilityRole="header">
           Your path
         </AppText>
-        <Card>
-          <AppText weight="headline">No lessons yet</AppText>
-          <AppText color="textMuted">
-            The first module is being written and checked. It will show up here as soon as it&apos;s
-            ready.
-          </AppText>
-        </Card>
+        {content.loading ? (
+          <AppText color="textMuted">Loading lessons…</AppText>
+        ) : content.bundle && content.bundle.units.length > 0 ? (
+          <Path bundle={content.bundle} />
+        ) : (
+          <Card>
+            <AppText weight="headline">No lessons yet</AppText>
+            <AppText color="textMuted">
+              The first module is being written and checked. It will show up here as soon as
+              it&apos;s ready.
+            </AppText>
+          </Card>
+        )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function Path({ bundle }: { bundle: ReleaseBundle }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      {bundle.units.map((unit) => (
+        <Card key={unit.id}>
+          <AppText variant="title" accessibilityRole="header">
+            {unit.title}
+          </AppText>
+          {unit.summary ? <AppText color="textMuted">{unit.summary}</AppText> : null}
+          {unit.lessons.map((lesson, i) => (
+            <Pressable
+              key={lesson.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Lesson ${i + 1}: ${lesson.title}`}
+              onPress={() => router.push({ pathname: '/lesson/[id]', params: { id: lesson.id } })}
+              style={[styles.lesson, { backgroundColor: colors.base, borderColor: colors.border }]}
+            >
+              <AppText weight="headline" style={styles.lessonTitle}>
+                {`${i + 1}. ${lesson.title}`}
+              </AppText>
+              <CaretRightIcon weight="bold" size={iconSize.sm} color={colors.text} />
+            </Pressable>
+          ))}
+        </Card>
+      ))}
+    </>
   );
 }
 
@@ -150,6 +190,17 @@ const styles = StyleSheet.create({
   scroll: { padding: space.lg, gap: space.md },
   hero: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   heroText: { flex: 1 },
+  lesson: {
+    minHeight: minTapTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.md,
+    borderWidth: border.width,
+    borderBottomWidth: border.bottomWidth,
+    borderRadius: radius.md,
+  },
+  lessonTitle: { flex: 1 },
   freezes: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -23,12 +23,13 @@ Go to [troubleshooting](troubleshooting/). Each page follows the same steps: **S
 | [The local database won't start](troubleshooting/local-database-wont-start.md)     | Docker and version problems with `npm run db:start`               | Written (phase 2)                            |
 | [Install and update the staging app](guides/install-and-update-the-staging-app.md) | Real app on a test iPhone, and sending it changes                 | Written (phase 2)                            |
 | [Write a lesson in the editor](guides/write-a-lesson.md)                           | Creating units, cards, previewing and saving                      | Written (phase 3)                            |
+| [Test unit on staging](guides/test-unit-on-staging.md)                             | Putting the dummy test unit on your iPhone, and removing it       | Written (phase 4)                            |
 | [Add an admin](guides/add-an-admin.md)                                             | Giving someone access to the lesson editor                        | Written (phase 3)                            |
 | [Sign-up and log-in](how-it-works/sign-in.md)                                      | Google sign-in, sign-up questions, sessions                       | Partly written (phase 2, in progress)        |
 | Lessons and exercise types                                                         |                                                                   | Phase 4                                      |
 | [XP, streaks and freezes](how-it-works/xp-and-streaks.md)                          | How XP and the streak are stored and shown                        | Partly written (pulled forward from phase 5) |
 | Reminders                                                                          |                                                                   | Phase 5                                      |
-| [Content pipeline](how-it-works/content-pipeline.md)                               | Draft → review → publish → rollback, and why lessons never vanish | Partly written (phase 3, in progress)        |
+| [Content pipeline](how-it-works/content-pipeline.md)                               | Draft → review → publish → rollback, and why lessons never vanish | Partly written (phases 3–4, in progress)     |
 | Chests, Bolts and the Shop                                                         |                                                                   | Phase 5b                                     |
 | Payments, premium, remote config, sponsor slot                                     |                                                                   | Phase 6                                      |
 | Content style guide                                                                |                                                                   | Phase 3                                      |

@@ -4,14 +4,20 @@ import { router } from 'expo-router';
 import { useAppConfig } from '@/api/config';
 import { useProgress, type Progress } from '@/api/progress';
 import Learn from '@/app/(tabs)/learn';
+import { useContent } from '@/content/useContent';
+import { parseReleaseBundle } from '@scaffold/content-schema';
+import fixture from '../../../../tests/fixtures/content/valid-unit.json';
 import { renderWithTheme } from '@/test/renderWithTheme';
 
 jest.mock('@/api/progress', () => ({ useProgress: jest.fn() }));
 jest.mock('@/api/config', () => ({ useAppConfig: jest.fn() }));
+jest.mock('@/content/useContent', () => ({ useContent: jest.fn() }));
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const mockProgress = useProgress as jest.Mock;
 const mockConfig = useAppConfig as jest.Mock;
+const mockContent = useContent as jest.Mock;
+const noContent = { bundle: null, loading: false, status: 'none_published', refresh: jest.fn() };
 
 function progress(data: Partial<Progress>) {
   return {
@@ -32,6 +38,27 @@ describe('Learn screen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockConfig.mockReturnValue({ shopEnabled: false });
+    mockContent.mockReturnValue(noContent);
+  });
+
+  it('lists the units and lessons from the release on the phone, and opens a lesson', async () => {
+    const parsed = parseReleaseBundle(
+      JSON.stringify({ schemaVersion: 1, release: 1, units: [fixture] }),
+      1,
+    );
+    if (!parsed.ok) throw new Error('fixture should parse');
+    mockContent.mockReturnValue({ ...noContent, bundle: parsed.bundle, status: 'up_to_date' });
+    mockProgress.mockReturnValue(progress({}));
+    await renderWithTheme(<Learn />);
+    expect(screen.getByText(fixture.title)).toBeTruthy();
+    expect(screen.queryByText('No lessons yet')).toBeNull();
+    await fireEvent.press(
+      screen.getByRole('button', { name: `Lesson 1: ${fixture.lessons[0]!.title}` }),
+    );
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/lesson/[id]',
+      params: { id: fixture.lessons[0]!.id },
+    });
   });
 
   it('shows the XP and streak the server returned', async () => {

@@ -298,3 +298,32 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 - **What:** The admin panel draws cards with web code that uses the app's design tokens, sizes and marking rules. It's not the React Native app itself.
 - **Why:** Running the real app inside a web page (React Native Web) would pull the whole app into the admin site for a small gain. Marking, flow and wording are shared exactly; only fonts and animations differ.
 - **Rejected:** Embedding the app with React Native Web.
+
+### The lesson player comes before the editor's review and publish screens (2026-12-19)
+
+- **What:** At the owner's request, the app's lesson player and lesson download (phase 4) were built before the admin panel's review, publish and rollback screens (the rest of phase 3).
+- **Why:** The owner wanted to tap through a lesson on the iPhone sooner. A dummy test unit, published by a script through the real pipeline, fills the gap until the publish screens exist.
+- **Flagged:** This bends "finish a phase before starting the next". Phase 3's review and publish screens are still to do, and both phases are reported as unfinished.
+
+### A dummy test unit is allowed on local and staging only (2026-12-19)
+
+- **What:** `tests/fixtures/content/staging-test-unit.json` is titled "TEST UNIT: not real content", has no money teaching, and is published by `scripts/content/publish-test-unit.ts`, which refuses production. It must be removed with `--remove` before launch.
+- **Why:** CLAUDE.md bans AI-written lesson content and demo modules in the app. This is neither: it's a labelled test fixture (allowed in `tests/fixtures/`) with dummy questions like "which one is the letter B?", and it never ships to production. The owner chose this option.
+- **Rejected:** Bundling test lessons into the app (that's a demo module), and writing realistic money lessons (AI-written content).
+
+### The test-unit script uses two test bots that log in like real admins (2026-12-19)
+
+- **What:** The script creates `test-author-bot` and `test-reviewer-bot` accounts and logs each in with a fresh random password and a fresh authenticator code (TOTP worked out in the script). They go through the same database functions and rules as real admins, including no self-approval.
+- **Why:** It tests the real pipeline, and adds no back door. The alternative was a special database function that skips the rules, which would be a security hole.
+- **Cost/risk:** It needs the staging secret key in the git-ignored root `.env`. That key never goes in the app.
+
+### The app stores the release with AsyncStorage (2026-12-19)
+
+- **What:** The downloaded release text, its number and fingerprint are kept in AsyncStorage (`scaffold.content.release.v1`), and checked again on every load.
+- **Why:** It was already in the installed iPhone build, so this ships as an over-the-air update with no rebuild. Releases are small (well under a megabyte), and the 5 MB bucket limit keeps them that way.
+- **Rejected:** expo-file-system files (more code for no gain at this size) and SQLite (overkill).
+
+### The Learn tab lists lessons plainly for now (2026-12-19)
+
+- **What:** Units appear as cards with a tappable row per lesson.
+- **Why:** The Duolingo-style path needs to know which lessons are done, current or locked, and that needs lesson completion (phase 5). Showing a path with made-up states would be faking it.

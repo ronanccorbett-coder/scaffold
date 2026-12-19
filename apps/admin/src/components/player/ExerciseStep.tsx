@@ -14,12 +14,11 @@ import {
   formatNumber,
   isScored,
   runCalculator,
+  shuffled,
   type Exercise,
   type Response,
 } from '@scaffold/content-schema';
 import { useMemo, useState } from 'react';
-
-import { shuffled } from '@/lib/shuffle';
 
 type Props = {
   exercise: Exercise;
