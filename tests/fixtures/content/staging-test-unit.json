@@ -45,9 +45,18 @@
           "type": "match_pairs",
           "prompt": "Test: match each number to its word.",
           "pairs": [
-            { "left": "1", "right": "one" },
-            { "left": "2", "right": "two" },
-            { "left": "3", "right": "three" }
+            {
+              "left": "1",
+              "right": "one"
+            },
+            {
+              "left": "2",
+              "right": "two"
+            },
+            {
+              "left": "3",
+              "right": "three"
+            }
           ],
           "explanation": "This is a test. Each number goes with its word."
         },
@@ -63,11 +72,63 @@
           "type": "calculator",
           "prompt": "Test calculator: type any number to see it doubled.",
           "inputs": [
-            { "name": "amount", "label": "Any number", "format": "number", "default": 10 }
+            {
+              "name": "amount",
+              "label": "Any number",
+              "format": "number",
+              "default": 10
+            }
           ],
           "formula": "amount * 2",
           "resultLabel": "Doubled",
           "resultFormat": "number"
+        }
+      ]
+    },
+    {
+      "id": "test-new-card-types-t3sc",
+      "title": "Test: new card types",
+      "exercises": [
+        {
+          "id": "test-fill-blank-t3sd",
+          "type": "fill_blank",
+          "sentence": "Test: the missing word is ___.",
+          "options": ["red", "blue", "green"],
+          "answer": 1,
+          "explanation": "This is a test. The missing word is blue."
+        },
+        {
+          "id": "test-select-all-t3se",
+          "type": "select_all",
+          "prompt": "Test: tick every even number.",
+          "options": ["1", "2", "3", "4", "5"],
+          "answers": [1, 3],
+          "explanation": "This is a test. 2 and 4 are even."
+        },
+        {
+          "id": "test-sort-buckets-t3sf",
+          "type": "sort_buckets",
+          "prompt": "Test: sort the numbers.",
+          "buckets": ["Even", "Odd"],
+          "items": [
+            {
+              "text": "2",
+              "bucket": 0
+            },
+            {
+              "text": "7",
+              "bucket": 1
+            },
+            {
+              "text": "4",
+              "bucket": 0
+            },
+            {
+              "text": "9",
+              "bucket": 1
+            }
+          ],
+          "explanation": "This is a test. Even numbers split into two equal halves."
         }
       ]
     },

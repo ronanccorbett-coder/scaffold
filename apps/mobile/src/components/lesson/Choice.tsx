@@ -1,11 +1,26 @@
-import type { ReactNode } from 'react';
+import * as Haptics from 'expo-haptics';
+import { CheckSquareIcon, SquareIcon } from 'phosphor-react-native';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+} from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { useTheme } from '@/design/theme';
-import { border, minTapTarget, radius, space } from '@/design/tokens';
+import { border, iconSize, minTapTarget, motion, radius, space } from '@/design/tokens';
 
-/** A chunky answer tile. Selected shows a thicker orange border AND bold text (never colour alone). */
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * A chunky answer tile. It squashes a little when pressed and pops when picked
+ * (no movement under Reduce Motion). Selected shows a thicker orange border AND
+ * bold text, plus a ticked box for "select all", so it's never colour alone.
+ */
 export function Choice({
   label,
   selected = false,
@@ -13,6 +28,7 @@ export function Choice({
   onPress,
   badge,
   big = false,
+  checkbox = false,
 }: {
   label: string;
   selected?: boolean;
@@ -21,15 +37,41 @@ export function Choice({
   /** A number shown on matched pairs / placed steps. */
   badge?: number | null;
   big?: boolean;
+  /** Show a tick box (for "select all that apply"). */
+  checkbox?: boolean;
 }) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const scale = useSharedValue(1);
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
+  useEffect(() => {
+    if (selected && !reduceMotion) {
+      scale.value = withSequence(withSpring(1.04, motion.spring), withSpring(1, motion.spring));
+    }
+  }, [selected, reduceMotion, scale]);
+
   return (
-    <Pressable
-      accessibilityRole="button"
+    <AnimatedPressable
+      accessibilityRole={checkbox ? 'checkbox' : 'button'}
       accessibilityLabel={badge ? `${badge}, ${label}` : label}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={checkbox ? { checked: selected, disabled } : { selected, disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPressIn={() => {
+        if (!reduceMotion) scale.value = withSpring(0.96, motion.spring);
+      }}
+      onPressOut={() => {
+        if (!reduceMotion) scale.value = withSpring(1, motion.spring);
+      }}
+      onPress={() => {
+        // A light tick you can feel. Optional: never let a missing buzz break a tap.
+        try {
+          void Haptics.selectionAsync().catch(() => undefined);
+        } catch {
+          /* no haptics on this device */
+        }
+        onPress();
+      }}
       style={[
         styles.choice,
         big && styles.big,
@@ -38,8 +80,16 @@ export function Choice({
           borderColor: selected ? colors.primary : colors.border,
           borderWidth: selected ? border.width + 1 : border.width,
         },
+        animated,
       ]}
     >
+      {checkbox ? (
+        selected ? (
+          <CheckSquareIcon weight="fill" size={iconSize.sm} color={colors.text} />
+        ) : (
+          <SquareIcon weight="bold" size={iconSize.sm} color={colors.text} />
+        )
+      ) : null}
       {badge ? <Badge n={badge} /> : null}
       <AppText
         variant={big ? 'title' : 'body'}
@@ -50,7 +100,7 @@ export function Choice({
       >
         {label}
       </AppText>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 

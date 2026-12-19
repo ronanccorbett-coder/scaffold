@@ -19,11 +19,30 @@ import * as Haptics from 'expo-haptics';
 import { CheckCircleIcon, XCircleIcon } from 'phosphor-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  SlideInDown,
+  SlideInRight,
+  ZoomIn,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { AppText } from '@/components/AppText';
 import { PressButton } from '@/components/PressButton';
 import { useTheme } from '@/design/theme';
-import { border, iconSize, minTapTarget, radius, space, type as typeScale } from '@/design/tokens';
+import {
+  border,
+  iconSize,
+  minTapTarget,
+  motion,
+  radius,
+  space,
+  type as typeScale,
+} from '@/design/tokens';
 
 import { Choice } from './Choice';
 
@@ -41,41 +60,75 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
   // A fresh shuffle each time the card opens.
   const [seed] = useState(() => Math.random().toString(36));
   const checked = result !== null;
+  const reduceMotion = useReducedMotion();
+  const shakeX = useSharedValue(0);
+  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shakeX.value }] }));
+  const d = motion.fast / 2;
 
   function check() {
     if (!response) return;
     const correct = checkAnswer(exercise, response).correct;
     setResult(correct);
+    if (!correct && !reduceMotion) {
+      // A quick "nope" wobble, under 0.3 s.
+      shakeX.value = withSequence(
+        withTiming(-motion.shake, { duration: d }),
+        withTiming(motion.shake, { duration: d }),
+        withTiming(-motion.shake / 2, { duration: d }),
+        withTiming(motion.shake / 2, { duration: d }),
+        withTiming(0, { duration: d }),
+      );
+    }
     void Haptics.notificationAsync(
       correct ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
     ).catch(() => undefined);
   }
 
   return (
-    <View style={styles.root}>
+    <Animated.View
+      style={styles.root}
+      entering={
+        reduceMotion
+          ? FadeIn.duration(motion.normal)
+          : SlideInRight.springify()
+              .damping(motion.spring.damping)
+              .stiffness(motion.spring.stiffness)
+      }
+    >
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         {isRetry ? (
           <AppText weight="headline" color="textMuted">
             Let&apos;s try this one again
           </AppText>
         ) : null}
-        <Body exercise={exercise} seed={seed} onResponse={setResponse} locked={checked} />
+        <Animated.View style={[styles.bodyInner, shakeStyle]}>
+          <Body exercise={exercise} seed={seed} onResponse={setResponse} locked={checked} />
+        </Animated.View>
       </ScrollView>
 
       {checked ? (
-        <View
+        <Animated.View
           accessibilityLiveRegion="polite"
+          entering={
+            reduceMotion
+              ? FadeIn.duration(motion.fast)
+              : SlideInDown.springify()
+                  .damping(motion.spring.damping)
+                  .stiffness(motion.spring.stiffness)
+          }
           style={[
             styles.sheet,
             { backgroundColor: result ? colors.correctSurface : colors.incorrectSurface },
           ]}
         >
           <View style={styles.sheetTitle} accessible accessibilityRole="header">
-            {result ? (
-              <CheckCircleIcon weight="fill" size={iconSize.md} color={colors.correctText} />
-            ) : (
-              <XCircleIcon weight="fill" size={iconSize.md} color={colors.incorrectText} />
-            )}
+            <Animated.View entering={reduceMotion ? undefined : ZoomIn.springify().damping(10)}>
+              {result ? (
+                <CheckCircleIcon weight="fill" size={iconSize.md} color={colors.correctText} />
+              ) : (
+                <XCircleIcon weight="fill" size={iconSize.md} color={colors.incorrectText} />
+              )}
+            </Animated.View>
             <AppText variant="title" color={result ? 'correctText' : 'incorrectText'}>
               {result ? 'Nice one!' : 'Not quite'}
             </AppText>
@@ -100,7 +153,7 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
             variant={result ? 'correct' : 'incorrect'}
             onPress={() => onContinue(result)}
           />
-        </View>
+        </Animated.View>
       ) : (
         <View style={styles.footer}>
           {isScored(exercise) ? (
@@ -110,7 +163,7 @@ export function ExerciseView({ exercise, isRetry = false, onContinue }: Props) {
           )}
         </View>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -151,6 +204,12 @@ function Body(props: BodyProps) {
       return <OrderStepsBody {...props} exercise={exercise} />;
     case 'calculator':
       return <CalculatorBody exercise={exercise} />;
+    case 'fill_blank':
+      return <FillBlankBody {...props} exercise={exercise} />;
+    case 'select_all':
+      return <SelectAllBody {...props} exercise={exercise} />;
+    case 'sort_buckets':
+      return <SortBucketsBody {...props} exercise={exercise} />;
   }
 }
 
@@ -401,9 +460,164 @@ function CalculatorBody({ exercise }: { exercise: Extract<Exercise, { type: 'cal
   );
 }
 
+function FillBlankBody({ exercise, seed, onResponse, locked }: Of<'fill_blank'>) {
+  const { colors } = useTheme();
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.options.map((_, i) => i),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const [picked, setPicked] = useState<number | null>(null);
+  const [before = '', after = ''] = exercise.sentence.split('___');
+  const word = picked === null ? null : exercise.options[picked]!;
+  return (
+    <>
+      <Title>Fill the gap</Title>
+      <AppText variant="bodyLarge" accessibilityLabel={`${before}${word ?? 'blank'}${after}`}>
+        {before}
+        <AppText
+          variant="bodyLarge"
+          weight="headline"
+          style={{ textDecorationLine: 'underline', color: word ? colors.text : colors.textMuted }}
+        >
+          {word ?? '\u2007\u2007\u2007\u2007\u2007\u2007'}
+        </AppText>
+        {after}
+      </AppText>
+      <View style={styles.list}>
+        {order.map((i) => (
+          <Choice
+            key={i}
+            label={exercise.options[i]!}
+            selected={picked === i}
+            disabled={locked}
+            onPress={() => {
+              setPicked(i);
+              onResponse({ type: 'fill_blank', choice: i });
+            }}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
+function SelectAllBody({ exercise, seed, onResponse, locked }: Of<'select_all'>) {
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.options.map((_, i) => i),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const [picked, setPicked] = useState<number[]>([]);
+  function toggle(i: number) {
+    const next = picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i];
+    setPicked(next);
+    onResponse(next.length ? { type: 'select_all', choices: next } : null);
+  }
+  return (
+    <>
+      <Title>{exercise.prompt}</Title>
+      <AppText color="textMuted">Tick every right answer.</AppText>
+      <View style={styles.list}>
+        {order.map((i) => (
+          <Choice
+            key={i}
+            checkbox
+            label={exercise.options[i]!}
+            selected={picked.includes(i)}
+            disabled={locked}
+            onPress={() => toggle(i)}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
+function SortBucketsBody({ exercise, seed, onResponse, locked }: Of<'sort_buckets'>) {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.items.map((i) => i.text),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const [placed, setPlaced] = useState<{ text: string; bucket: 0 | 1 }[]>([]);
+  const next = order.find((t) => !placed.some((p) => p.text === t)) ?? null;
+
+  function update(list: typeof placed) {
+    setPlaced(list);
+    onResponse(
+      list.length === exercise.items.length ? { type: 'sort_buckets', placements: list } : null,
+    );
+  }
+
+  return (
+    <>
+      <Title>{exercise.prompt}</Title>
+      {next ? (
+        <Animated.View
+          key={next}
+          entering={reduceMotion ? FadeIn.duration(motion.fast) : ZoomIn.springify().damping(14)}
+          style={[styles.sortCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          accessibilityLabel={`Where does this go? ${next}`}
+          accessible
+        >
+          <AppText color="textMuted">Where does this go?</AppText>
+          <AppText variant="title" align="center">
+            {next}
+          </AppText>
+        </Animated.View>
+      ) : (
+        <AppText color="textMuted">All sorted. Tap an item to move it back.</AppText>
+      )}
+      <View style={styles.row}>
+        {exercise.buckets.map((name, b) => (
+          <View key={name} style={styles.column}>
+            <Choice
+              big
+              label={name}
+              disabled={locked || !next}
+              onPress={() => next && update([...placed, { text: next, bucket: b as 0 | 1 }])}
+            />
+            {placed
+              .filter((p) => p.bucket === b)
+              .map((p) => (
+                <Choice
+                  key={p.text}
+                  label={p.text}
+                  disabled={locked}
+                  onPress={() => update(placed.filter((x) => x.text !== p.text))}
+                />
+              ))}
+          </View>
+        ))}
+      </View>
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  body: { padding: space.lg, gap: space.md },
+  body: { padding: space.lg },
+  bodyInner: { gap: space.md },
+  sortCard: {
+    alignItems: 'center',
+    gap: space.xs,
+    padding: space.lg,
+    borderWidth: border.width,
+    borderBottomWidth: border.bottomWidth,
+    borderRadius: radius.lg,
+  },
   list: { gap: space.sm },
   row: { flexDirection: 'row', gap: space.sm },
   column: { flex: 1, gap: space.sm },

@@ -338,3 +338,15 @@ Newest entries go at the bottom of each section. Each entry covers **what** was 
 
 - **What:** Enrolling an authenticator passes `issuer: 'Scaffold admin'`.
 - **Why:** Without it Supabase uses the project's Site URL as the name, and ours is `scaffold://` (for the phone app's sign-in). Supabase can't make a QR code from that, so authenticator setup failed on staging. This would have blocked the owner's own admin login.
+
+### Three more card types: fill the gap, select all, sort into two groups (2026-12-19)
+
+- **What:** `fill_blank`, `select_all` and `sort_buckets` join the original 7 (prompt §5). All are tap-only and one-handed. Marking and "correct answer" text are shared code, used by both the app and the editor preview.
+- **Why:** The owner asked for more question types. These three suit money topics (for example sorting costs into "Can claim" / "Can't claim") and need no dragging or typing.
+- **Format rule:** They were added to content format (schema) version 1 because nothing is launched yet. **After launch, any new card type needs a new schema version**, so older apps keep getting releases they can read (`get_release_for_app`). Until then, an old app that meets an unknown type rejects that release and keeps its previous lessons, so nothing breaks either way.
+
+### Lesson animations, with Reduce Motion respected (2026-12-19)
+
+- **What:** In the app (Reanimated): cards slide in, the feedback sheet springs up, wrong answers shake, answer tiles squash and pop with a light haptic tick, the progress bar glides, and the end-screen score counts up. With Reduce Motion on, slides and shakes are replaced by fades or skipped, and the score appears at once. The editor preview has matching CSS animations, off under "reduce motion". Timings and the spring come from the `motion` design tokens.
+- **Why:** Addendum D asks for "bouncy but fast feedback". Prompt §12 needs Reduce Motion support.
+- **Testing:** Tests use a small stand-in for Reanimated (`apps/mobile/jest.setup.js`), because the library's own test stand-in doesn't load under jest-expo. Animations finish instantly in tests, and everything else runs normally.

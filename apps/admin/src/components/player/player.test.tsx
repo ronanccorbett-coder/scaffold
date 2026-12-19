@@ -7,8 +7,10 @@ import fixture from '../../../../../tests/fixtures/content/valid-unit.json';
 import { ExerciseStep } from './ExerciseStep';
 import { LessonPlayer } from './LessonPlayer';
 
-const lesson = validateUnit(fixture).unit!.lessons[0]!;
-const byType = (type: Exercise['type']) => lesson.exercises.find((e) => e.type === type)!;
+const unit = validateUnit(fixture).unit!;
+const lesson = unit.lessons[0]!;
+const all = unit.lessons.flatMap((l) => l.exercises);
+const byType = (type: Exercise['type']) => all.find((e) => e.type === type)!;
 
 function setup(exercise: Exercise) {
   const onContinue = jest.fn();
@@ -121,6 +123,37 @@ describe('each card type, played like a learner', () => {
     expect(screen.queryByRole('button', { name: 'Check' })).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(onContinue).toHaveBeenCalledWith(null);
+  });
+});
+
+describe('newer card types in the preview', () => {
+  it('fill the gap', async () => {
+    const { user } = setup(byType('fill_blank'));
+    expect(screen.getByLabelText('The fixture word is blank.')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'blue' }));
+    expect(screen.getByLabelText('The fixture word is blue.')).toBeTruthy();
+    await user.click(check());
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+
+  it('select all: ticks toggle and an extra tick is wrong', async () => {
+    const { user } = setup(byType('select_all'));
+    for (const n of ['2', '4', '1']) await user.click(screen.getByRole('checkbox', { name: n }));
+    expect(screen.getByRole('checkbox', { name: '1' }).getAttribute('aria-checked')).toBe('true');
+    await user.click(check());
+    expect(screen.getByText('Not quite')).toBeTruthy();
+  });
+
+  it('sort into groups', async () => {
+    const ex = byType('sort_buckets') as Extract<Exercise, { type: 'sort_buckets' }>;
+    const { user } = setup(ex);
+    for (let i = 0; i < ex.items.length; i++) {
+      const current = document.querySelector('.sort-card strong')!.textContent!;
+      const b = ex.items.find((it) => it.text === current)!.bucket;
+      await user.click(screen.getByRole('button', { name: ex.buckets[b]! }));
+    }
+    await user.click(check());
+    expect(screen.getByText('Nice one!')).toBeTruthy();
   });
 });
 

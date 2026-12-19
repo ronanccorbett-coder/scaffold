@@ -33,6 +33,9 @@ export const TYPE_LABELS: Record<ExerciseType, string> = {
   match_pairs: 'Match pairs',
   order_steps: 'Put in order',
   calculator: 'Calculator',
+  fill_blank: 'Fill the gap',
+  select_all: 'Select all that apply',
+  sort_buckets: 'Sort into two groups',
 };
 
 /** Every ID already used in the unit, so new ones never clash. */
@@ -91,6 +94,24 @@ export function blankExercise(type: ExerciseType, id: string): DraftExercise {
         formula: '',
         resultLabel: '',
         resultFormat: 'dollars',
+      };
+    case 'fill_blank':
+      return { id, type, sentence: '', options: ['', ''], answer: 0, explanation: '' };
+    case 'select_all':
+      // No right answers ticked on purpose: the author must choose.
+      return { id, type, prompt: '', options: ['', '', ''], answers: [], explanation: '' };
+    case 'sort_buckets':
+      return {
+        id,
+        type,
+        prompt: '',
+        buckets: ['', ''],
+        items: [
+          { text: '', bucket: 0 },
+          { text: '', bucket: 1 },
+          { text: '', bucket: 0 },
+        ],
+        explanation: '',
       };
   }
 }

@@ -18,14 +18,22 @@ import {
   type LessonRun,
 } from '@scaffold/content-schema';
 import { XIcon } from 'phosphor-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  ZoomIn,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { PressButton } from '@/components/PressButton';
 import { useTheme } from '@/design/theme';
-import { iconSize, minTapTarget, radius, space } from '@/design/tokens';
+import { iconSize, minTapTarget, motion, radius, space } from '@/design/tokens';
 
 import { ExerciseView } from './ExerciseView';
 
@@ -62,7 +70,7 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
           accessibilityValue={{ min: 0, max: 100, now: pct }}
           style={[styles.track, { backgroundColor: colors.disabled }]}
         >
-          <View style={[styles.fill, { width: `${pct}%`, backgroundColor: colors.primary }]} />
+          <ProgressFill pct={pct} />
         </View>
       </View>
 
@@ -82,15 +90,55 @@ export function LessonPlayer({ lesson, onExit }: { lesson: Lesson; onExit: () =>
   );
 }
 
+/** The progress bar's fill glides to its new width (instant under Reduce Motion). */
+function ProgressFill({ pct }: { pct: number }) {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const width = useSharedValue(pct);
+  useEffect(() => {
+    width.value = reduceMotion ? pct : withSpring(pct, motion.spring);
+  }, [pct, reduceMotion, width]);
+  const style = useAnimatedStyle(() => ({ width: `${width.value}%` }));
+  return <Animated.View style={[styles.fill, { backgroundColor: colors.primary }, style]} />;
+}
+
+/** Counts up to `target` over about 0.7 s. Shows the final number at once under Reduce Motion. */
+function useCountUp(target: number): number {
+  const reduceMotion = useReducedMotion();
+  const [value, setValue] = useState(reduceMotion ? target : 0);
+  useEffect(() => {
+    if (reduceMotion || target === 0) return setValue(target);
+    const steps = 20;
+    let i = 0;
+    const timer = setInterval(() => {
+      i += 1;
+      setValue(Math.round((target * i) / steps));
+      if (i >= steps) clearInterval(timer);
+    }, 35);
+    return () => clearInterval(timer);
+  }, [target, reduceMotion]);
+  return value;
+}
+
 function Complete({ run, onContinue }: { run: LessonRun; onContinue: () => void }) {
   const result = lessonResult(run);
+  const reduceMotion = useReducedMotion();
+  const shown = useCountUp(result.accuracy);
   return (
-    <View style={styles.complete}>
+    <Animated.View style={styles.complete} entering={FadeIn.duration(motion.normal)}>
       <View style={styles.completeBody}>
-        <AppText variant="display" align="center" accessibilityRole="header">
-          Lesson complete
-        </AppText>
-        <AppText variant="hero" align="center">{`${result.accuracy}%`}</AppText>
+        <Animated.View
+          entering={reduceMotion ? undefined : ZoomIn.springify().damping(motion.spring.damping)}
+        >
+          <AppText variant="display" align="center" accessibilityRole="header">
+            Lesson complete
+          </AppText>
+        </Animated.View>
+        <AppText
+          variant="hero"
+          align="center"
+          accessibilityLabel={`${result.accuracy}% accuracy`}
+        >{`${shown}%`}</AppText>
         <AppText variant="bodyLarge" align="center">
           {result.scored === 0
             ? 'Nice work.'
@@ -102,7 +150,7 @@ function Complete({ run, onContinue }: { run: LessonRun; onContinue: () => void 
         </AppText>
       </View>
       <PressButton label="Continue" onPress={onContinue} />
-    </View>
+    </Animated.View>
   );
 }
 

@@ -7,6 +7,9 @@ import { evaluateFormula, parseFormula } from '@scaffold/shared';
 import type {
   Calculator,
   Exercise,
+  FillBlank,
+  SelectAll,
+  SortBuckets,
   MatchPairs,
   MultipleChoice,
   NumberInput,
@@ -20,7 +23,10 @@ export type Response =
   | { type: 'true_false'; answer: boolean }
   | { type: 'number_input'; text: string }
   | { type: 'match_pairs'; pairs: { left: string; right: string }[] }
-  | { type: 'order_steps'; order: string[] };
+  | { type: 'order_steps'; order: string[] }
+  | { type: 'fill_blank'; choice: number }
+  | { type: 'select_all'; choices: number[] }
+  | { type: 'sort_buckets'; placements: { text: string; bucket: 0 | 1 }[] };
 
 export type CheckResult = { correct: boolean };
 
@@ -64,6 +70,26 @@ export function checkOrderSteps(ex: OrderSteps, order: string[]): CheckResult {
   };
 }
 
+export function checkFillBlank(ex: FillBlank, choice: number): CheckResult {
+  return { correct: choice === ex.answer };
+}
+
+/** Right only if exactly the right options are ticked: none missed, none extra. */
+export function checkSelectAll(ex: SelectAll, choices: number[]): CheckResult {
+  const want = new Set(ex.answers);
+  const got = new Set(choices);
+  return { correct: want.size === got.size && [...want].every((a) => got.has(a)) };
+}
+
+export function checkSortBuckets(
+  ex: SortBuckets,
+  placements: { text: string; bucket: 0 | 1 }[],
+): CheckResult {
+  if (placements.length !== ex.items.length) return { correct: false };
+  const right = new Map(ex.items.map((i) => [i.text, i.bucket]));
+  return { correct: placements.every((p) => right.get(p.text) === p.bucket) };
+}
+
 /** Marks any scored exercise. Info cards and calculators aren't scored. */
 export function checkAnswer(ex: Exercise, response: Response): CheckResult {
   if (ex.type !== response.type) return { correct: false };
@@ -78,6 +104,12 @@ export function checkAnswer(ex: Exercise, response: Response): CheckResult {
       return checkMatchPairs(ex as MatchPairs, response.pairs);
     case 'order_steps':
       return checkOrderSteps(ex as OrderSteps, response.order);
+    case 'fill_blank':
+      return checkFillBlank(ex as FillBlank, response.choice);
+    case 'select_all':
+      return checkSelectAll(ex as SelectAll, response.choices);
+    case 'sort_buckets':
+      return checkSortBuckets(ex as SortBuckets, response.placements);
   }
 }
 
@@ -123,6 +155,18 @@ export function correctAnswerLines(ex: Exercise): string[] {
       return ex.pairs.map((p) => `${p.left} → ${p.right}`);
     case 'order_steps':
       return ex.steps.map((s, i) => `${i + 1}. ${s}`);
+    case 'fill_blank':
+      return [ex.sentence.replace('___', ex.options[ex.answer] ?? '___')];
+    case 'select_all':
+      return ex.answers.map((a) => ex.options[a] ?? '');
+    case 'sort_buckets':
+      return ex.buckets.map(
+        (name, b) =>
+          `${name}: ${ex.items
+            .filter((i) => i.bucket === b)
+            .map((i) => i.text)
+            .join(', ')}`,
+      );
     case 'info_card':
     case 'calculator':
       return [];

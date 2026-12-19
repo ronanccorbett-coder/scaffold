@@ -390,6 +390,227 @@ export function ExerciseForm(props: Props) {
             );
           }
 
+          case 'fill_blank': {
+            const options = list<string>(exercise.options);
+            const answer = num(exercise.answer) ?? 0;
+            return (
+              <>
+                <TextField
+                  label="Sentence"
+                  hint="Write ___ (three underscores) where the missing word goes. For example: GST is ___% of the price."
+                  max={200}
+                  multiline
+                  value={str(exercise.sentence)}
+                  problems={under(problems, 'sentence')}
+                  onChange={(sentence) => onChange({ sentence })}
+                />
+                <fieldset className="field">
+                  <legend className="field-label">Words to choose from (pick the right one)</legend>
+                  <ProblemList
+                    problems={[...exactly(problems, 'options'), ...under(problems, 'answer')]}
+                  />
+                  {options.map((option, i) => (
+                    <div className="row" key={i}>
+                      <label className="radio">
+                        <input
+                          type="radio"
+                          name={`${exercise.id}-answer`}
+                          checked={answer === i}
+                          onChange={() => onChange({ answer: i })}
+                        />
+                        <span className="visually-hidden">Word {i + 1} is the right answer</span>
+                        {answer === i ? <span className="tag">Right answer</span> : null}
+                      </label>
+                      <TextField
+                        label={`Word ${i + 1}`}
+                        hideLabel
+                        max={40}
+                        value={option}
+                        problems={under(problems, 'options', i)}
+                        onChange={(v) =>
+                          onChange({ options: options.map((o, j) => (j === i ? v : o)) })
+                        }
+                      />
+                      <RowButtons
+                        index={i}
+                        count={options.length}
+                        min={2}
+                        noun="word"
+                        onRemove={() =>
+                          onChange({
+                            options: options.filter((_, j) => j !== i),
+                            answer: answer === i ? 0 : answer > i ? answer - 1 : answer,
+                          })
+                        }
+                      />
+                    </div>
+                  ))}
+                  <AddButton
+                    label="Add word"
+                    disabled={options.length >= 4}
+                    onClick={() => onChange({ options: [...options, ''] })}
+                  />
+                </fieldset>
+                <Explanation {...props} />
+              </>
+            );
+          }
+
+          case 'select_all': {
+            const options = list<string>(exercise.options);
+            const answers = list<number>(exercise.answers);
+            return (
+              <>
+                <TextField
+                  label="Question"
+                  max={160}
+                  value={str(exercise.prompt)}
+                  problems={under(problems, 'prompt')}
+                  onChange={(prompt) => onChange({ prompt })}
+                />
+                <fieldset className="field">
+                  <legend className="field-label">Options (tick every right one)</legend>
+                  <ProblemList
+                    problems={[...exactly(problems, 'options'), ...under(problems, 'answers')]}
+                  />
+                  {options.map((option, i) => (
+                    <div className="row" key={i}>
+                      <label className="radio">
+                        <input
+                          type="checkbox"
+                          checked={answers.includes(i)}
+                          onChange={(e) =>
+                            onChange({
+                              answers: e.target.checked
+                                ? [...answers, i].sort((a, b) => a - b)
+                                : answers.filter((a) => a !== i),
+                            })
+                          }
+                        />
+                        <span className="visually-hidden">Option {i + 1} is a right answer</span>
+                        {answers.includes(i) ? <span className="tag">Right</span> : null}
+                      </label>
+                      <TextField
+                        label={`Option ${i + 1}`}
+                        hideLabel
+                        max={80}
+                        value={option}
+                        problems={under(problems, 'options', i)}
+                        onChange={(v) =>
+                          onChange({ options: options.map((o, j) => (j === i ? v : o)) })
+                        }
+                      />
+                      <RowButtons
+                        index={i}
+                        count={options.length}
+                        min={3}
+                        noun="option"
+                        onRemove={() =>
+                          onChange({
+                            options: options.filter((_, j) => j !== i),
+                            // Keep each tick on the same option after removing one above it.
+                            answers: answers.filter((a) => a !== i).map((a) => (a > i ? a - 1 : a)),
+                          })
+                        }
+                      />
+                    </div>
+                  ))}
+                  <AddButton
+                    label="Add option"
+                    disabled={options.length >= 6}
+                    onClick={() => onChange({ options: [...options, ''] })}
+                  />
+                </fieldset>
+                <Explanation {...props} />
+              </>
+            );
+          }
+
+          case 'sort_buckets': {
+            const buckets = list<string>(exercise.buckets);
+            const items = list<{ text: string; bucket: 0 | 1 }>(exercise.items);
+            const groupOptions = [0, 1].map((b) => ({
+              value: String(b) as '0' | '1',
+              label: buckets[b]?.trim() || `Group ${b + 1}`,
+            }));
+            return (
+              <>
+                <TextField
+                  label="Instruction"
+                  max={160}
+                  value={str(exercise.prompt)}
+                  problems={under(problems, 'prompt')}
+                  onChange={(prompt) => onChange({ prompt })}
+                />
+                <fieldset className="field">
+                  <legend className="field-label">The two groups</legend>
+                  <ProblemList problems={exactly(problems, 'buckets')} />
+                  <div className="row">
+                    {[0, 1].map((b) => (
+                      <TextField
+                        key={b}
+                        label={`Group ${b + 1}`}
+                        max={30}
+                        value={buckets[b] ?? ''}
+                        problems={under(problems, 'buckets', b)}
+                        onChange={(v) =>
+                          onChange({
+                            buckets: [0, 1].map((j) => (j === b ? v : (buckets[j] ?? ''))),
+                          })
+                        }
+                      />
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset className="field">
+                  <legend className="field-label">Items to sort (the app shuffles them)</legend>
+                  <ProblemList problems={exactly(problems, 'items')} />
+                  {items.map((item, i) => (
+                    <div className="row" key={i}>
+                      <TextField
+                        label={`Item ${i + 1}`}
+                        hideLabel
+                        max={60}
+                        value={item.text}
+                        problems={under(problems, 'items', i)}
+                        onChange={(text) =>
+                          onChange({
+                            items: items.map((it, j) => (j === i ? { ...it, text } : it)),
+                          })
+                        }
+                      />
+                      <SelectField
+                        label={`Item ${i + 1} belongs in`}
+                        value={String(item.bucket) as '0' | '1'}
+                        options={groupOptions}
+                        onChange={(v) =>
+                          onChange({
+                            items: items.map((it, j) =>
+                              j === i ? { ...it, bucket: Number(v) as 0 | 1 } : it,
+                            ),
+                          })
+                        }
+                      />
+                      <RowButtons
+                        index={i}
+                        count={items.length}
+                        min={3}
+                        noun="item"
+                        onRemove={() => onChange({ items: items.filter((_, j) => j !== i) })}
+                      />
+                    </div>
+                  ))}
+                  <AddButton
+                    label="Add item"
+                    disabled={items.length >= 6}
+                    onClick={() => onChange({ items: [...items, { text: '', bucket: 0 }] })}
+                  />
+                </fieldset>
+                <Explanation {...props} />
+              </>
+            );
+          }
+
           case 'calculator': {
             type Input = { name: string; label: string; format?: string; default?: number };
             const inputs = list<Input>(exercise.inputs);

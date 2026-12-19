@@ -6,7 +6,7 @@
 
 ## What the test unit is
 
-- Two short lessons with dummy questions ("which one is the letter B?") covering all 7 card types. **No money teaching at all.**
+- Three short lessons with dummy questions ("which one is the letter B?") covering all 10 card types. **No money teaching at all.**
 - Titled **"TEST UNIT: not real content"** so nobody mistakes it for a real lesson.
 - It lives in `tests/fixtures/`, never in `content/`, and it **must be removed before launch** (see the last section).
 

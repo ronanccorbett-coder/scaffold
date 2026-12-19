@@ -9,7 +9,11 @@
       "id": "fixture-lesson-bbbb",
       "title": "Fixture lesson",
       "exercises": [
-        { "id": "card-cccc", "type": "info_card", "body": "Fixture teaching card." },
+        {
+          "id": "card-cccc",
+          "type": "info_card",
+          "body": "Fixture teaching card."
+        },
         {
           "id": "choice-dddd",
           "type": "multiple_choice",
@@ -39,9 +43,18 @@
           "type": "match_pairs",
           "prompt": "Match them",
           "pairs": [
-            { "left": "1", "right": "one" },
-            { "left": "2", "right": "two" },
-            { "left": "3", "right": "three" }
+            {
+              "left": "1",
+              "right": "one"
+            },
+            {
+              "left": "2",
+              "right": "two"
+            },
+            {
+              "left": "3",
+              "right": "three"
+            }
           ],
           "explanation": "Numbers and words."
         },
@@ -56,10 +69,59 @@
           "id": "calc-iiii",
           "type": "calculator",
           "prompt": "Try a number",
-          "inputs": [{ "name": "amount", "label": "Amount", "format": "dollars" }],
+          "inputs": [
+            {
+              "name": "amount",
+              "label": "Amount",
+              "format": "dollars"
+            }
+          ],
           "formula": "round(amount * 0.15, 2)",
           "resultLabel": "Result",
           "resultFormat": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "fixture-lesson-two-jjjj",
+      "title": "Fixture lesson 2",
+      "exercises": [
+        {
+          "id": "blank-kkkk",
+          "type": "fill_blank",
+          "sentence": "The fixture word is ___.",
+          "options": ["red", "blue", "green"],
+          "answer": 1,
+          "explanation": "Blue is the fixture word."
+        },
+        {
+          "id": "select-llll",
+          "type": "select_all",
+          "prompt": "Pick the even numbers",
+          "options": ["1", "2", "3", "4"],
+          "answers": [1, 3],
+          "explanation": "2 and 4 are even."
+        },
+        {
+          "id": "sort-mmmm",
+          "type": "sort_buckets",
+          "prompt": "Sort them",
+          "buckets": ["Even", "Odd"],
+          "items": [
+            {
+              "text": "2",
+              "bucket": 0
+            },
+            {
+              "text": "3",
+              "bucket": 1
+            },
+            {
+              "text": "4",
+              "bucket": 0
+            }
+          ],
+          "explanation": "Even numbers split into pairs."
         }
       ]
     }

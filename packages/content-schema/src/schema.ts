@@ -118,6 +118,85 @@ export const OrderSteps = z
     path: ['steps'],
   });
 
+/** Tap the word that fills the gap. The sentence holds one "___" where the answer goes. */
+export const FillBlank = z
+  .object({
+    ...base,
+    type: z.literal('fill_blank'),
+    /** The sentence with exactly one gap written as ___ (three underscores). */
+    sentence: text(200),
+    options: z.array(text(40)).min(2, 'Give at least 2 options').max(4, 'Give at most 4 options'),
+    /** Which option fills the gap, counting from 0. */
+    answer: z.number().int().min(0),
+    explanation: Explanation,
+  })
+  .refine((e) => e.sentence.split('___').length === 2, {
+    message: 'Put exactly one gap in the sentence, written as ___ (three underscores)',
+    path: ['sentence'],
+  })
+  .refine((e) => e.answer < e.options.length, {
+    message: 'The answer must be one of the options',
+    path: ['answer'],
+  })
+  .refine((e) => new Set(e.options.map((o) => o.toLowerCase())).size === e.options.length, {
+    message: 'Two options are the same',
+    path: ['options'],
+  });
+
+/** Tick every right answer. At least one option must be right and one wrong. */
+export const SelectAll = z
+  .object({
+    ...base,
+    type: z.literal('select_all'),
+    prompt: text(160),
+    options: z.array(text(80)).min(3, 'Give at least 3 options').max(6, 'Give at most 6 options'),
+    /** Every right option, counting from 0. */
+    answers: z.array(z.number().int().min(0)).min(1, 'Tick at least one right answer'),
+    explanation: Explanation,
+  })
+  .refine((e) => e.answers.every((a) => a < e.options.length), {
+    message: 'Every right answer must be one of the options',
+    path: ['answers'],
+  })
+  .refine((e) => new Set(e.answers).size === e.answers.length, {
+    message: 'An option is ticked twice',
+    path: ['answers'],
+  })
+  .refine((e) => e.answers.length < e.options.length, {
+    message: 'At least one option must be wrong, or there is nothing to choose',
+    path: ['answers'],
+  })
+  .refine((e) => new Set(e.options.map((o) => o.toLowerCase())).size === e.options.length, {
+    message: 'Two options are the same',
+    path: ['options'],
+  });
+
+/** Sort each item into one of two groups (e.g. "Can claim" / "Can't claim"). */
+export const SortBuckets = z
+  .object({
+    ...base,
+    type: z.literal('sort_buckets'),
+    prompt: text(160),
+    buckets: z.tuple([text(30), text(30)]),
+    items: z
+      .array(z.object({ text: text(60), bucket: z.union([z.literal(0), z.literal(1)]) }))
+      .min(3, 'Give at least 3 items')
+      .max(6, 'Give at most 6 items'),
+    explanation: Explanation,
+  })
+  .refine((e) => e.buckets[0].toLowerCase() !== e.buckets[1].toLowerCase(), {
+    message: 'The two groups need different names',
+    path: ['buckets'],
+  })
+  .refine((e) => e.items.some((i) => i.bucket === 0) && e.items.some((i) => i.bucket === 1), {
+    message: 'Put at least one item in each group',
+    path: ['items'],
+  })
+  .refine((e) => new Set(e.items.map((i) => i.text.toLowerCase())).size === e.items.length, {
+    message: 'Two items are the same',
+    path: ['items'],
+  });
+
 export const CalculatorInput = z.object({
   /** Used in the formula, e.g. "price". Letters, numbers and _ only. */
   name: z
@@ -172,6 +251,9 @@ export const Exercise = z.discriminatedUnion('type', [
   MatchPairs,
   OrderSteps,
   Calculator,
+  FillBlank,
+  SelectAll,
+  SortBuckets,
 ]);
 
 export const EXERCISE_TYPES = [
@@ -182,6 +264,9 @@ export const EXERCISE_TYPES = [
   'match_pairs',
   'order_steps',
   'calculator',
+  'fill_blank',
+  'select_all',
+  'sort_buckets',
 ] as const;
 export type ExerciseType = (typeof EXERCISE_TYPES)[number];
 
@@ -192,6 +277,9 @@ export const SCORED_TYPES: readonly ExerciseType[] = [
   'number_input',
   'match_pairs',
   'order_steps',
+  'fill_blank',
+  'select_all',
+  'sort_buckets',
 ];
 
 // ── Lessons and units ──────────────────────────────────────────────
@@ -255,6 +343,9 @@ export type NumberInput = z.infer<typeof NumberInput>;
 export type MatchPairs = z.infer<typeof MatchPairs>;
 export type OrderSteps = z.infer<typeof OrderSteps>;
 export type Calculator = z.infer<typeof Calculator>;
+export type FillBlank = z.infer<typeof FillBlank>;
+export type SelectAll = z.infer<typeof SelectAll>;
+export type SortBuckets = z.infer<typeof SortBuckets>;
 export type Exercise = z.infer<typeof Exercise>;
 export type Lesson = z.infer<typeof Lesson>;
 export type Unit = z.infer<typeof Unit>;

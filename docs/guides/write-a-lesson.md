@@ -8,17 +8,20 @@
 
 - A **unit** is one topic, like "GST basics". It has a title, a course, and the date its facts were checked.
 - A **lesson** is 2–3 minutes long: usually 1–2 teaching cards and 5–8 questions.
-- A **card** is one screen in the app. There are 7 types:
+- A **card** is one screen in the app. There are 10 types:
 
-| Card type           | What the learner does                        | Scored? |
-| ------------------- | -------------------------------------------- | ------- |
-| **Teaching card**   | Reads up to 40 words, taps Continue          | No      |
-| **Multiple choice** | Picks 1 of 2–4 options (shuffled by the app) | Yes     |
-| **True or false**   | Taps True or False                           | Yes     |
-| **Type a number**   | Types a number; $ and commas are fine        | Yes     |
-| **Match pairs**     | Taps to match 3–5 pairs                      | Yes     |
-| **Put in order**    | Taps 3–6 steps into order                    | Yes     |
-| **Calculator**      | Types their own numbers and sees a result    | No      |
+| Card type                 | What the learner does                                                   | Scored? |
+| ------------------------- | ----------------------------------------------------------------------- | ------- |
+| **Teaching card**         | Reads up to 40 words, taps Continue                                     | No      |
+| **Multiple choice**       | Picks 1 of 2–4 options (shuffled by the app)                            | Yes     |
+| **True or false**         | Taps True or False                                                      | Yes     |
+| **Type a number**         | Types a number; $ and commas are fine                                   | Yes     |
+| **Match pairs**           | Taps to match 3–5 pairs                                                 | Yes     |
+| **Put in order**          | Taps 3–6 steps into order                                               | Yes     |
+| **Calculator**            | Types their own numbers and sees a result                               | No      |
+| **Fill the gap**          | Taps the word that fills the ___ in a sentence                          | Yes     |
+| **Select all that apply** | Ticks every right answer (none missed, none extra)                      | Yes     |
+| **Sort into two groups**  | Taps each item into one of two groups, like "Can claim" / "Can't claim" | Yes     |
 
 Every scored card needs an **explanation**. Learners see it when they get it wrong, along with the right answer.
 

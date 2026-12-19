@@ -796,3 +796,117 @@ textarea.input {
   align-items: center;
   text-decoration: none;
 }
+
+/* ── New card types ──────────────────────────────────────────── */
+.gap {
+  display: inline-block;
+  min-width: 4ch;
+  border-bottom: 3px solid var(--textMuted);
+  font-weight: 800;
+  text-align: center;
+}
+
+.gap-filled {
+  border-color: var(--primary);
+}
+
+.tickbox {
+  display: inline-flex;
+  font-size: 24px;
+}
+
+.sort-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-title);
+}
+
+.choice-bucket {
+  justify-content: center;
+  font-weight: 800;
+  min-height: calc(var(--tap) * 1.5);
+}
+
+/* ── Motion: the same feel as the app (fast and bouncy), and none if the
+   computer is set to reduce motion. Durations match the motion tokens. ── */
+.choice {
+  transition: transform 120ms;
+}
+
+.choice:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.choice[aria-pressed='true'] {
+  animation: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.slide-in {
+  animation: slide-in 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.sheet-in {
+  animation: sheet-in 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.pop-in {
+  animation: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.shake {
+  animation: shake 300ms;
+}
+
+.progress-fill {
+  transition: width 220ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(10px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -50,6 +50,28 @@ const FILLED: Record<ExerciseType, Record<string, unknown>> = {
     steps: ['Quote', 'Do the job', 'Invoice'],
     explanation: 'Quote first.',
   },
+  fill_blank: {
+    sentence: 'GST is ___% of the price.',
+    options: ['10', '15'],
+    answer: 1,
+    explanation: 'It is 15%.',
+  },
+  select_all: {
+    prompt: 'Which are taxes?',
+    options: ['GST', 'PAYE', 'A smoko'],
+    answers: [0, 1],
+    explanation: 'GST and PAYE are taxes.',
+  },
+  sort_buckets: {
+    prompt: 'Sort them',
+    buckets: ['Tax', 'Not tax'],
+    items: [
+      { text: 'GST', bucket: 0 },
+      { text: 'Smoko', bucket: 1 },
+      { text: 'PAYE', bucket: 0 },
+    ],
+    explanation: 'GST and PAYE are taxes.',
+  },
   calculator: {
     prompt: 'Work out GST',
     inputs: [{ name: 'amount', label: 'Job price', format: 'dollars' }],

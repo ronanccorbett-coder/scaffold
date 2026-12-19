@@ -19,10 +19,11 @@ function problemsOf(u: unknown) {
 }
 
 describe('content schema', () => {
-  it('accepts a unit using all 7 exercise types', () => {
+  it('accepts a unit using every exercise type', () => {
     const r = validateUnit(fixture);
     expect(r.problems).toEqual([]);
-    expect(r.unit?.lessons[0]?.exercises.map((e) => e.type)).toEqual([...EXERCISE_TYPES]);
+    const types = r.unit!.lessons.flatMap((l) => l.exercises.map((e) => e.type));
+    expect(types).toEqual([...EXERCISE_TYPES]);
   });
 
   it('fills in defaults authors can leave out', () => {

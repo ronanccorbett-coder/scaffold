@@ -11,6 +11,7 @@ import fixture from '../../../../tests/fixtures/content/valid-unit.json';
 
 jest.mock('expo-haptics', () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
+  selectionAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: 'success', Error: 'error' },
 }));
 
@@ -20,8 +21,9 @@ const parsed = parseReleaseBundle(
 );
 if (!parsed.ok) throw new Error('fixture should parse');
 const lesson = parsed.bundle.units[0]!.lessons[0]!;
+const allExercises = parsed.bundle.units[0]!.lessons.flatMap((l) => l.exercises);
 const byType = <T extends Exercise['type']>(t: T) =>
-  lesson.exercises.find((e) => e.type === t) as Extract<Exercise, { type: T }>;
+  allExercises.find((e) => e.type === t) as Extract<Exercise, { type: T }>;
 
 const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
 const isDisabled = (name: string) =>
@@ -122,6 +124,75 @@ describe('each exercise type on the phone', () => {
     expect(screen.queryByRole('button', { name: 'Check' })).toBeNull();
     await press('Continue');
     expect(onContinue).toHaveBeenCalledWith(null);
+  });
+});
+
+describe('the newer card types', () => {
+  it('fill the gap: the picked word fills the blank; wrong shows the whole sentence', async () => {
+    const ex = byType('fill_blank');
+    await show(ex);
+    expect(screen.getByLabelText('The fixture word is blank.')).toBeTruthy();
+    await press('red');
+    expect(screen.getByLabelText('The fixture word is red.')).toBeTruthy();
+    await press('Check');
+    expect(screen.getByText('Not quite')).toBeTruthy();
+    expect(screen.getByText('The fixture word is blue.')).toBeTruthy();
+  });
+
+  it('select all: tick boxes toggle; needs exactly the right ones', async () => {
+    const ex = byType('select_all');
+    await show(ex);
+    expect(isDisabled('Check')).toBe(true);
+    const box = (name: string) => screen.getByRole('checkbox', { name });
+    await fireEvent.press(box('2'));
+    await fireEvent.press(box('3'));
+    await fireEvent.press(box('3')); // untick
+    expect(box('3').props.accessibilityState.checked).toBe(false);
+    await fireEvent.press(box('4'));
+    expect(box('4').props.accessibilityState.checked).toBe(true);
+    await press('Check');
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+
+  it('select all: missing one is wrong, and lists the right ones', async () => {
+    await show(byType('select_all'));
+    await fireEvent.press(screen.getByRole('checkbox', { name: '2' }));
+    await press('Check');
+    expect(screen.getByText('Not quite')).toBeTruthy();
+    expect(screen.getAllByText('4').length).toBeGreaterThan(1);
+  });
+
+  it('sort into groups: one item at a time, tap a group; tap a sorted item to undo', async () => {
+    const ex = byType('sort_buckets');
+    await show(ex);
+    const current = () =>
+      String(screen.getByLabelText(/^Where does this go\?/).props.accessibilityLabel).replace(
+        'Where does this go? ',
+        '',
+      );
+    const bucketOf = (t: string) => ex.items.find((i) => i.text === t)!.bucket;
+
+    const first = current();
+    await press(ex.buckets[1 - bucketOf(first)]!); // wrong group on purpose
+    await press(first); // take it back
+    expect(current()).toBe(first);
+
+    for (let i = 0; i < ex.items.length; i++) {
+      expect(isDisabled('Check')).toBe(true);
+      await press(ex.buckets[bucketOf(current())]!);
+    }
+    expect(screen.getByText('All sorted. Tap an item to move it back.')).toBeTruthy();
+    await press('Check');
+    expect(screen.getByText('Nice one!')).toBeTruthy();
+  });
+
+  it('sort into groups: a wrong sort shows each group', async () => {
+    const ex = byType('sort_buckets');
+    await show(ex);
+    for (let i = 0; i < ex.items.length; i++) await press(ex.buckets[0]!);
+    await press('Check');
+    expect(screen.getByText('Even: 2, 4')).toBeTruthy();
+    expect(screen.getByText('Odd: 3')).toBeTruthy();
   });
 });
 

@@ -6,7 +6,7 @@
  * (prompt §4.4). Marking uses the shared rules in @scaffold/content-schema, so
  * the app (phase 4) marks answers exactly the same way.
  */
-import { CheckCircle, XCircle } from '@phosphor-icons/react';
+import { CheckCircle, CheckSquare, Square, XCircle } from '@phosphor-icons/react';
 import {
   CALCULATOR_DISCLAIMER,
   checkAnswer,
@@ -41,9 +41,9 @@ export function ExerciseStep({ exercise, onContinue, seed = '', isRetry = false 
   }
 
   return (
-    <div className="step">
+    <div className="step slide-in">
       {isRetry ? <p className="step-retry">Let&apos;s try this one again</p> : null}
-      <div className="step-body">
+      <div className={`step-body${result === false ? ' shake' : ''}`}>
         <Body
           exercise={exercise}
           seed={`${exercise.id}:${seed}`}
@@ -55,7 +55,7 @@ export function ExerciseStep({ exercise, onContinue, seed = '', isRetry = false 
 
       {checked ? (
         <div
-          className={`sheet ${result ? 'sheet-correct' : 'sheet-incorrect'}`}
+          className={`sheet sheet-in ${result ? 'sheet-correct' : 'sheet-incorrect'}`}
           role="status"
           aria-live="polite"
         >
@@ -174,7 +174,164 @@ function Body({ exercise, seed, response, onResponse, locked }: BodyProps) {
       return <OrderStepsBody exercise={exercise} {...{ seed, response, onResponse, locked }} />;
     case 'calculator':
       return <CalculatorBody exercise={exercise} />;
+    case 'fill_blank':
+      return <FillBlankBody exercise={exercise} {...{ seed, response, onResponse, locked }} />;
+    case 'select_all':
+      return <SelectAllBody exercise={exercise} {...{ seed, response, onResponse, locked }} />;
+    case 'sort_buckets':
+      return <SortBucketsBody exercise={exercise} {...{ seed, response, onResponse, locked }} />;
   }
+}
+
+function FillBlankBody({
+  exercise,
+  seed,
+  response,
+  onResponse,
+  locked,
+}: BodyProps & { exercise: Extract<Exercise, { type: 'fill_blank' }> }) {
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.options.map((_, i) => i),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const picked = response?.type === 'fill_blank' ? response.choice : null;
+  const [before, after] = exercise.sentence.split('___');
+  const word = picked === null ? null : exercise.options[picked];
+  return (
+    <>
+      <h2 className="step-title">Fill the gap</h2>
+      <p className="step-text" aria-label={`${before}${word ?? 'blank'}${after}`}>
+        {before}
+        <span className={`gap${word ? ' gap-filled' : ''}`}>{word ?? '\u2007'.repeat(6)}</span>
+        {after}
+      </p>
+      <div className="choice-list">
+        {order.map((i) => (
+          <button
+            key={i}
+            className="choice"
+            aria-pressed={picked === i}
+            disabled={locked}
+            onClick={() => onResponse({ type: 'fill_blank', choice: i })}
+          >
+            {exercise.options[i]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SelectAllBody({
+  exercise,
+  seed,
+  response,
+  onResponse,
+  locked,
+}: BodyProps & { exercise: Extract<Exercise, { type: 'select_all' }> }) {
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.options.map((_, i) => i),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const picked = response?.type === 'select_all' ? response.choices : [];
+  const toggle = (i: number) => {
+    const next = picked.includes(i) ? picked.filter((p) => p !== i) : [...picked, i];
+    onResponse(next.length ? { type: 'select_all', choices: next } : null);
+  };
+  return (
+    <>
+      <h2 className="step-title">{exercise.prompt}</h2>
+      <p className="step-hint">Tick every right answer.</p>
+      <div className="choice-list">
+        {order.map((i) => (
+          <button
+            key={i}
+            role="checkbox"
+            className="choice"
+            aria-checked={picked.includes(i)}
+            aria-pressed={picked.includes(i)}
+            disabled={locked}
+            onClick={() => toggle(i)}
+          >
+            <span className="tickbox" aria-hidden>
+              {picked.includes(i) ? <CheckSquare weight="fill" /> : <Square weight="bold" />}
+            </span>
+            {exercise.options[i]}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function SortBucketsBody({
+  exercise,
+  seed,
+  onResponse,
+  locked,
+}: BodyProps & { exercise: Extract<Exercise, { type: 'sort_buckets' }> }) {
+  const order = useMemo(
+    () =>
+      shuffled(
+        exercise.items.map((i) => i.text),
+        seed,
+      ),
+    [exercise, seed],
+  );
+  const [placed, setPlaced] = useState<{ text: string; bucket: 0 | 1 }[]>([]);
+  const next = order.find((t) => !placed.some((p) => p.text === t)) ?? null;
+  const update = (list: typeof placed) => {
+    setPlaced(list);
+    onResponse(
+      list.length === exercise.items.length ? { type: 'sort_buckets', placements: list } : null,
+    );
+  };
+  return (
+    <>
+      <h2 className="step-title">{exercise.prompt}</h2>
+      {next ? (
+        <div key={next} className="sort-card pop-in">
+          <span className="step-hint">Where does this go?</span>
+          <strong>{next}</strong>
+        </div>
+      ) : (
+        <p className="step-hint">All sorted. Tap an item to move it back.</p>
+      )}
+      <div className="pairs">
+        {exercise.buckets.map((name, b) => (
+          <div key={name} className="choice-list">
+            <button
+              className="choice choice-bucket"
+              disabled={locked || !next}
+              onClick={() => next && update([...placed, { text: next, bucket: b as 0 | 1 }])}
+            >
+              {name}
+            </button>
+            {placed
+              .filter((p) => p.bucket === b)
+              .map((p) => (
+                <button
+                  key={p.text}
+                  className="choice"
+                  disabled={locked}
+                  onClick={() => update(placed.filter((x) => x.text !== p.text))}
+                >
+                  {p.text}
+                </button>
+              ))}
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 function MultipleChoiceBody({

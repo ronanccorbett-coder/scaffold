@@ -3,7 +3,7 @@
  */
 import type { z } from 'zod';
 
-import { Unit } from './schema';
+import { EXERCISE_TYPES, Unit } from './schema';
 
 export type ContentProblem = {
   /** Where the problem is, written for people, e.g. "Lesson 1 › Exercise 3 › explanation". */
@@ -31,7 +31,7 @@ function toProblem(issue: z.core.$ZodIssue): ContentProblem {
 function friendly(issue: z.core.$ZodIssue): string {
   if (issue.code === 'invalid_type' && issue.input === undefined) return 'Required';
   if (issue.path[issue.path.length - 1] === 'type') {
-    return 'Unknown exercise type. Use one of: info_card, multiple_choice, true_false, number_input, match_pairs, order_steps, calculator';
+    return `Unknown exercise type. Use one of: ${EXERCISE_TYPES.join(', ')}`;
   }
   return issue.message;
 }
